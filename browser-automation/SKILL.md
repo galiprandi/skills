@@ -212,6 +212,24 @@ If a selector or endpoint from a site guide fails, **update the skill first** be
 
 Use a persistent profile to preserve cookies/logins across sessions. Always gitignore it. See [references/profile-management.md](references/profile-management.md) for full setup, config options, and headed/headless workflow.
 
+### Tab hygiene — close what you finish
+
+Chrome counts **threads**, not just processes: each open tab costs ~20-25
+threads plus renderer memory, and long-lived heavy tabs (dashboards,
+webmail, status pages) grow for as long as they stay open. On
+resource-limited hosts this is what actually kills the browser.
+
+- When a task is **fully finished**, close its working tabs:
+  `node .agents/skills/browser-automation/scripts/browser.js tab-close <name>`
+  (ids from `tab-list` also accepted).
+- Keep open only tabs with durable value (e.g. the agent-desk homepage);
+  everything else is a leak you own.
+- Before opening a new tab for a task, check `tab-list` — often an
+  existing tab can be reused with `goto`.
+- The browser itself stays open between tasks; this rule is about tabs,
+  not the instance. Never leave a finished task's tab "just in case" —
+  reopening it later is cheap, keeping it alive for days is not.
+
 ### The wrapper script (run in-place, do NOT copy)
 
 The wrapper script lives in this skill and is **executed in-place** — it is NOT copied to the consuming repo. This ensures it always has access to the latest site guides and stays in sync with skill updates.

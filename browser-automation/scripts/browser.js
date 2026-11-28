@@ -16,6 +16,7 @@
  *   node .agents/skills/browser-automation/scripts/browser.js open <url> [--headed|--headless]
  *   node .agents/skills/browser-automation/scripts/browser.js goto <url> [--tab <name>]
  *   node .agents/skills/browser-automation/scripts/browser.js tab-new <url> --name <name>
+ *   node .agents/skills/browser-automation/scripts/browser.js tab-close <name|id>
  *   node .agents/skills/browser-automation/scripts/browser.js exec <cmd> [args...] [--tab <name>]
  *   node .agents/skills/browser-automation/scripts/browser.js wait-dom [--timeout <ms>]
  *   node .agents/skills/browser-automation/scripts/browser.js close | close-all
@@ -68,7 +69,7 @@ function fail(msg, code = 1) { console.error(`[browser] ${msg}`); process.exit(c
 function env() {
   const e = Object.assign({}, process.env);
   e.AGENT_BROWSER_CONFIG = e.AGENT_BROWSER_CONFIG || CONFIG_PATH;
-  e.AGENT_BROWSER_ARGS = e.AGENT_BROWSER_ARGS || '--no-sandbox,--disable-blink-features=AutomationControlled';
+  e.AGENT_BROWSER_ARGS = e.AGENT_BROWSER_ARGS || '--no-sandbox,--disable-blink-features=AutomationControlled,--renderer-process-limit=8';
   e.AGENT_BROWSER_PROFILE = e.AGENT_BROWSER_PROFILE || PROFILE_DIR;
   // Repo-scoped daemon isolation: without a namespace every repo shares
   // ~/.agent-browser/default.sock — the same collision class as the old
@@ -320,6 +321,7 @@ switch (cmd) {
   goto <url> [--tab <name>]        navigate (auto-prints site guide if known)
   tab-new <url> --name <name>      new labeled tab
   tab-list                         list tabs
+  tab-close <name|id>                close one tab (frees its renderer + threads)
   exec <cmd> [args...] [--tab <n>] passthrough to agent-browser (eval, press, click, fill, type,
                                    snapshot, find, keyboard, wait, screenshot, read, batch, ...)
   wait-dom [--timeout <ms>]        wait for page load
@@ -361,6 +363,13 @@ switch (cmd) {
     if (url) args.push(url);
     if (!ab(args)) fail('tab-new failed');
     if (url) printGuide(url);
+    break;
+  }
+
+  case 'tab-close': {
+    const ref = rest[0];
+    if (!ref) fail('tab-close requires a tab name or id');
+    if (!ab(['tab', 'close', ref])) process.exit(1);
     break;
   }
 
