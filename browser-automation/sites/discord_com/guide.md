@@ -276,5 +276,5 @@ node .agents/skills/browser-automation/scripts/browser.js exec press Enter
 
 - Quick Switcher: the input is `combobox "Cambio Rápido"`, not a textbox. `Enter` after typing is risky (fuzzy match / external link) -- prefer clicking the `option` by ref from `snapshot -i`.
 - `exec keyboard type` types into the currently focused element; there is no free typing. If it fails, focus a snapshot ref first via `click` or use `exec fill "@eN" "text"`.
-- `state-save`/`state-load` do not exist: the session persists in `.browser-profile/`.
+- `save-state`/`load-state` are only for explicit backup/restore inside `.browser-profile/`; the session already persists there.
 - `exec eval` takes an IIFE `(()=>{...})()` or plain expression.

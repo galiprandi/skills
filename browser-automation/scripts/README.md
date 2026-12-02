@@ -14,7 +14,7 @@ node .agents/skills/browser-automation/scripts/browser.js tab-list
 node .agents/skills/browser-automation/scripts/browser.js exec <cmd> [args...] [--tab <name>]
 node .agents/skills/browser-automation/scripts/browser.js wait-dom [--timeout <ms>]
 node .agents/skills/browser-automation/scripts/browser.js close | close-all
-node .agents/skills/browser-automation/scripts/browser.js save-state <path> | load-state <path>
+node .agents/skills/browser-automation/scripts/browser.js save-state <path-inside-.browser-profile> | load-state <path-inside-.browser-profile>
 node .agents/skills/browser-automation/scripts/browser.js status
 node .agents/skills/browser-automation/scripts/browser.js doctor
 node .agents/skills/browser-automation/scripts/browser.js guides
@@ -37,10 +37,10 @@ Helper for sending messages to Microsoft Teams web via keyboard automation. Usef
 
 ```bash
 # Short message (inline)
-node scripts/teams.js send <chatId> "short message"
+node scripts/teams.js send <chatId> --chat-name="<exact Teams display name>" "short message"
 
 # Long message via stdin (heredoc)
-node scripts/teams.js send <chatId> << 'EOF'
+node scripts/teams.js send <chatId> --chat-name="<exact Teams display name>" << 'EOF'
 📊 Triage report
 
 46 tickets · 27 overdue
@@ -49,7 +49,7 @@ node scripts/teams.js send <chatId> << 'EOF'
 EOF
 
 # Long message from a file
-cat /tmp/report.md | node scripts/teams.js send <chatId>
+cat /tmp/report.md | node scripts/teams.js send <chatId> --chat-name="<exact Teams display name>"
 ```
 
 ### chatId formats
@@ -75,9 +75,9 @@ HTML tags (`<a href>`) are typed as literal text. Use Markdown.
 
 All browser calls go through `node browser.js ...` (never `agent-browser` directly):
 
-1. `browser.js goto https://teams.microsoft.com/v2/chat/<chatId>` navigates to the chat
+1. Teams search opens the chat by `--chat-name`; direct chat URLs are unreliable in Teams v2 because they can leave the previously active chat open. The script validates `document.title` before typing. `--tab=<name>` keeps the flow inside a named browser tab.
 2. `browser.js exec eval` polls for `div[role=textbox]` (up to ~24s; Teams v2 is slow)
-3. Focus + clear the textbox (`exec eval` focus, `exec press Meta+a`, `exec press Delete`)
+3. Focus the textbox and check for an existing draft. If one exists, the script refuses to overwrite it unless `--replace-draft` is passed explicitly
 4. Each line is typed with real keystrokes via `exec keyboard type <line>`
 5. `exec press Shift+Enter` between lines (Enter alone is a newline, not send)
 6. `exec press Meta+Enter` after the last line sends the message

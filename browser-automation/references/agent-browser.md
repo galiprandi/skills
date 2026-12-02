@@ -57,10 +57,10 @@ Key names use `+` chords: `Control`, `Alt`, `Shift`, `Meta` (e.g. `Control+x`, `
 | Scroll/mouse | `scroll <dir> [px]`, `scrollintoview <sel>`, `mouse move|down|up|wheel` |
 | Capture | `screenshot [path]`, `pdf <path>`, `highlight <sel>` |
 | Tabs | `tab [new|list|close|<id>]`; `tab new --label <name>` for named tabs |
-| Network | `network requests [--filter <pat>]`, `network route|unroute`, `network har start|stop` |
+| Network | `network requests [--filter <pat>]`, `network route|unroute`, `network har start|stop` (wrapper requires HAR output inside `.browser-profile/`) |
 | Console | `console [--clear]`, `errors [--clear]` |
-| Storage | `cookies get|set|clear`, `storage local|session` |
-| State | `state save <path>`, `state load <path>` (wrapper: `save-state`/`load-state`) |
+| Storage | `cookies set|clear`, `storage local|session set|clear` (wrapper blocks cookie/storage reads because they can export credentials) |
+| State | `state save <path>`, `state load <path>` (wrapper: `save-state`/`load-state`; wrapper paths must stay inside `.browser-profile/`) |
 | Sessions | `session`, `session list`, `session info` |
 | Setup | `install`, `upgrade`, `doctor`, `profiles` |
 

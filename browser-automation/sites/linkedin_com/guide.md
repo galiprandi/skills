@@ -11,13 +11,15 @@ domains:
 
 Automate LinkedIn using a mix of UI interactions and internal Voyager API endpoints.
 
+**Authorized use boundary:** use the user's own authenticated session only, for user-directed actions and explicit recipients/messages. No bulk messaging, unsolicited outreach, scraping for lead generation, or automation across accounts. Cookies and CSRF values stay inside the page context.
+
 ## Setup
 
 ```bash
 # Open LinkedIn (headed is the default; also used for login)
 node .agents/skills/browser-automation/scripts/browser.js open "https://www.linkedin.com" --headed
 
-# If login needed: user logs in manually. No save-state/load-state exists —
+# If login needed: user logs in manually. No save-state/load-state is needed —
 # the session persists automatically in .browser-profile/.
 
 # Next sessions: just open, cookies are already there
@@ -35,7 +37,7 @@ One HTTP call returns ALL conversations with thread IDs, participant names, unre
 node .agents/skills/browser-automation/scripts/browser.js goto "https://www.linkedin.com/messaging/"
 
 # Bulk inbox fetch — GET /voyager/api/voyagerMessagingGraphQL/graphql?queryId=messengerConversations.<ID>&variables=(mailboxUrn:urn:li:fsd_profile:<selfId>)
-# Headers: accept: application/vnd.linkedin.normalized+json+2.1, x-restli-protocol-version: 2.0.0, x-li-lang: en_US, csrf-token (JSESSIONID without quotes)
+# Headers: accept: application/vnd.linkedin.normalized+json+2.1, x-restli-protocol-version: 2.0.0, x-li-lang: en_US, csrf-token (computed in-page from JSESSIONID)
 # Returns: { data: { messengerConversationsBySyncToken: { '*elements': [URNs] } }, included: { Conversation, Participant, Message objects } }
 # Thread ID: extract from Conversation.backendUrn with regex /2-[A-Za-z0-9_-]+/
 # Participant names: resolve from MessagingParticipant objects in included map (match entityUrn to *conversationParticipants refs, read firstName.text + lastName.text)
@@ -446,22 +448,16 @@ node .agents/skills/browser-automation/scripts/browser.js goto "https://www.link
 
 ## Voyager API reference
 
-All Voyager API calls from `eval` need these headers:
+All Voyager API calls must run inside the LinkedIn page context. Compute and consume the CSRF header inside the same `eval`; never print or save it. Required headers:
 
 ```
 accept: application/vnd.linkedin.normalized+json+2.1
 x-restli-protocol-version: 2.0.0
 x-li-lang: en_US
-csrf-token: <JSESSIONID cookie value, without quotes>
+csrf-token: <computed in-page from JSESSIONID>
 ```
 
-CSRF token extraction:
-```js
-var csrf = document.cookie.split('; ').find(function(c){return c.indexOf('JSESSIONID=')===0});
-csrf = csrf ? csrf.split('=')[1].replace(/"/g,'') : '';
-```
-
-See [voyager-api.md](voyager-api.md) for detailed endpoint documentation.
+Use the `voyagerFetch` helper pattern in [voyager-api.md](voyager-api.md). See that file for detailed endpoint documentation.
 
 ## Publishing posts
 

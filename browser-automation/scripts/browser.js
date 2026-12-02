@@ -81,6 +81,47 @@ function resolveDownloadPath(input) {
   return dest;
 }
 
+function resolveProfileFilePath(input, label) {
+  if (!input) fail(`${label} path is required`);
+  const dest = path.resolve(REPO_ROOT, input);
+  const profileRoot = path.resolve(PROFILE_DIR);
+  if (!dest.startsWith(profileRoot + path.sep)) {
+    fail(`${label} contain credentials and must stay inside .browser-profile/: ${dest}`);
+  }
+  fs.mkdirSync(path.dirname(dest), { recursive: true });
+  return dest;
+}
+
+function resolveStatePath(input) {
+  return resolveProfileFilePath(input, 'state files');
+}
+
+/**
+ * Guardrails for commands that can export credential material. These are
+ * intentionally applied to both `exec <cmd>` and direct passthrough forms.
+ * They are not a substitute for the page-context credential boundary: eval
+ * must still never print or return credential values.
+ */
+function enforceCredentialBoundary(args) {
+  if (args[0] === 'cookies' && (!args[1] || args[1] === 'get')) {
+    fail('cookie reads are blocked: cookies stay inside the browser credential boundary');
+  }
+  if (args[0] === 'storage') {
+    const operation = args[2];
+    if (operation !== 'set' && operation !== 'clear') {
+      fail('storage reads are blocked: use in-page eval without returning credential values');
+    }
+  }
+  if (args[0] === 'network' && args[1] === 'har' && args[2] === 'stop') {
+    if (!args[3]) fail('network har stop requires a path inside .browser-profile/');
+    args[3] = resolveProfileFilePath(args[3], 'HAR files');
+  }
+  if (args[0] === 'state' && (args[1] === 'save' || args[1] === 'load')) {
+    if (!args[2]) fail(`state ${args[1]} requires a path inside .browser-profile/`);
+    args[2] = resolveProfileFilePath(args[2], 'state files');
+  }
+}
+
 function env() {
   const e = Object.assign({}, process.env);
   e.AGENT_BROWSER_CONFIG = e.AGENT_BROWSER_CONFIG || CONFIG_PATH;
@@ -342,7 +383,7 @@ switch (cmd) {
   download <selector> <path> [--timeout ms] [--tab <n>]   click a real download control and verify the saved file
   wait-dom [--timeout <ms>]        wait for page load
   close | close-all                close session / all sessions
-  save-state <path> | load-state <path>   auth state backup/restore
+  save-state <path> | load-state <path>   auth state backup/restore (path must stay inside .browser-profile/)
   status                           session list
   doctor                           agent-browser diagnostics
   guides                           list available site guides
@@ -399,6 +440,7 @@ switch (cmd) {
     if (!sub.length) fail('exec requires a command: node browser.js exec <cmd> [args...]');
     if (tab) ab(['tab', tab]);
     if (sub[0] === 'run-code') fail('run-code is not supported on agent-browser — use eval/batch');
+    enforceCredentialBoundary(sub);
     const real = sub[0] === 'goto' ? 'navigate' : sub[0];
     if (!ab([real, ...sub.slice(1)])) process.exit(1);
     break;
@@ -438,15 +480,17 @@ switch (cmd) {
     ab(['close', '--all']);
     break;
 
-  case 'save-state':
-    if (!rest[0]) fail('save-state requires a path');
-    if (!ab(['state', 'save', rest[0]])) process.exit(1);
+  case 'save-state': {
+    const statePath = resolveStatePath(rest[0]);
+    if (!ab(['state', 'save', statePath])) process.exit(1);
     break;
+  }
 
-  case 'load-state':
-    if (!rest[0]) fail('load-state requires a path');
-    if (!ab(['state', 'load', rest[0]])) process.exit(1);
+  case 'load-state': {
+    const statePath = resolveStatePath(rest[0]);
+    if (!ab(['state', 'load', statePath])) process.exit(1);
     break;
+  }
 
   case 'status':
     ab(['session', 'list']);
@@ -478,6 +522,9 @@ Write a site guide at: ${path.join(SITES_DIR, '<domain>', 'guide.md')}
 Rules: markdown only, no executable scripts in sites/. See sites/CONTRIBUTING.md.`);
     break;
 
-  default:
-    if (!ab([cmd, ...rest])) process.exit(1);
+  default: {
+    const forwarded = [cmd, ...rest];
+    enforceCredentialBoundary(forwarded);
+    if (!ab(forwarded)) process.exit(1);
+  }
 }

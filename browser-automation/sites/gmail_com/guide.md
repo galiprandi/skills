@@ -188,13 +188,13 @@ node .agents/skills/browser-automation/scripts/browser.js exec batch "press g" "
 # Open Gmail (headed is the default; also used for login)
 node .agents/skills/browser-automation/scripts/browser.js open "https://mail.google.com" --headed
 
-# If login needed: user logs in manually, then save state
-node .agents/skills/browser-automation/scripts/browser.js save-state
+# If login needed: user logs in manually, then save state inside the credential perimeter
+node .agents/skills/browser-automation/scripts/browser.js save-state .browser-profile/auth-state.json
 node .agents/skills/browser-automation/scripts/browser.js close
 
 # Next sessions: open + load state, cookies already persisted
 node .agents/skills/browser-automation/scripts/browser.js open "https://mail.google.com"
-node .agents/skills/browser-automation/scripts/browser.js load-state
+node .agents/skills/browser-automation/scripts/browser.js load-state .browser-profile/auth-state.json
 ```
 
 ## Reading inbox

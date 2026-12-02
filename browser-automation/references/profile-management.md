@@ -67,7 +67,7 @@ node .agents/skills/browser-automation/scripts/browser.js open "https://mail.goo
 node .agents/skills/browser-automation/scripts/browser.js load-state .browser-profile/auth-state.json
 ```
 
-`save-state`/`load-state` are wrapper commands that map to agent-browser `state save <path>` / `state load <path>`.
+`save-state`/`load-state` are wrapper commands that map to agent-browser `state save <path>` / `state load <path>`. State files contain cookies and localStorage credentials, so the wrapper requires every state path to stay inside `.browser-profile/`. Never copy, commit, or share those files.
 
 ### Auth state vs persistent profile
 
