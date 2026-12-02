@@ -66,6 +66,21 @@ function abBin() {
 function debug(msg) { if (DEBUG) console.error(`[browser:debug] ${msg}`); }
 function fail(msg, code = 1) { console.error(`[browser] ${msg}`); process.exit(code); }
 
+function resolveDownloadPath(input) {
+  if (!input) fail('download requires a destination path');
+  const raw = path.isAbsolute(input)
+    ? input
+    : path.dirname(input) === '.'
+      ? path.join(REPO_ROOT, 'downloads', input)
+      : path.resolve(REPO_ROOT, input);
+  const dest = path.resolve(raw);
+  const root = path.resolve(REPO_ROOT) + path.sep;
+  if (!dest.startsWith(root)) fail(`download destination must stay inside the repo: ${dest}`);
+  if (fs.existsSync(dest)) fail(`download destination already exists: ${dest}`);
+  fs.mkdirSync(path.dirname(dest), { recursive: true });
+  return dest;
+}
+
 function env() {
   const e = Object.assign({}, process.env);
   e.AGENT_BROWSER_CONFIG = e.AGENT_BROWSER_CONFIG || CONFIG_PATH;
@@ -324,6 +339,7 @@ switch (cmd) {
   tab-close <name|id>                close one tab (frees its renderer + threads)
   exec <cmd> [args...] [--tab <n>] passthrough to agent-browser (eval, press, click, fill, type,
                                    snapshot, find, keyboard, wait, screenshot, read, batch, ...)
+  download <selector> <path> [--timeout ms] [--tab <n>]   click a real download control and verify the saved file
   wait-dom [--timeout <ms>]        wait for page load
   close | close-all                close session / all sessions
   save-state <path> | load-state <path>   auth state backup/restore
@@ -385,6 +401,26 @@ switch (cmd) {
     if (sub[0] === 'run-code') fail('run-code is not supported on agent-browser — use eval/batch');
     const real = sub[0] === 'goto' ? 'navigate' : sub[0];
     if (!ab([real, ...sub.slice(1)])) process.exit(1);
+    break;
+  }
+
+  case 'download': {
+    const timeout = optValue('--timeout') || '60000';
+    if (!/^\d+$/.test(timeout)) fail('download --timeout must be milliseconds');
+    const tab = optValue('--tab');
+    const positional = stripOpts(['--timeout', '--tab']);
+    const [selector, requestedDest] = positional;
+    if (!selector || !requestedDest) fail('download requires: <selector> <path> [--timeout <ms>] [--tab <name>]');
+    if (tab) ab(['tab', tab]);
+    const dest = resolveDownloadPath(requestedDest);
+    const commands = JSON.stringify([
+      ['click', selector],
+      ['wait', '--download', dest, '--timeout', timeout],
+    ]);
+    if (!ab(['batch', '--bail'], { input: commands })) process.exit(1);
+    const stat = fs.existsSync(dest) ? fs.statSync(dest) : null;
+    if (!stat || stat.size === 0) fail(`download did not produce a non-empty file: ${dest}`);
+    console.log(`[browser] downloaded ${dest} (${stat.size} bytes)`);
     break;
   }
 

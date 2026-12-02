@@ -1,6 +1,6 @@
 ---
 name: browser-automation
-version: "2.0.0"
+version: "2.1.0"
 description: Control a dedicated browser via agent-browser (Vercel). Use when automating web apps, scraping authenticated sites, filling forms, or navigating SPAs. Do NOT use for desktop apps or API-only integrations.
 allowed-tools: Bash(agent-browser:*) Bash(npx:*) Bash(npm:*) Bash(node:*)
 metadata:
@@ -28,6 +28,21 @@ Choose commands in this order. Each level down is a fallback, not a preference:
 2. **Semantic locators** — `find role|text|label|placeholder <value> <action>` (e.g. `find role button click --name "Enviar"`)
 3. **Snapshot refs** — `snapshot -i` (interactive elements only) → `click @eN` / `fill @eN`
 4. **eval / raw JS** — LAST RESORT only. Fragile: pages expose decoy elements (e.g. Gmail shows TWO `contenteditable` boxes — the real body and a Gemini "Describe tu mensaje" field; a `.pop()` on visible editors pasted into the wrong one and sent blank emails). If you must eval, target by exact `aria-label`/`data-testid`, never by position or "last visible".
+
+## File downloads (single safe path)
+
+When a site provides a real download control, use the wrapper's managed download command. Never use `fetch()`/XHR/base64, ad-hoc synthetic links, or manual clicks followed by directory guessing.
+
+1. Locate the site's real download control with `find` or `snapshot -i`.
+2. Run:
+
+```bash
+node .agents/skills/browser-automation/scripts/browser.js download "<selector-or-@ref>" "<filename.ext>"
+```
+
+A bare filename is saved as `<repo>/downloads/<filename>`. Relative paths stay inside the repo. The command clicks the control, waits for Chrome's download manager, and verifies that a non-empty file exists.
+
+3. If the command fails, stop and report the exact error. Do not improvise alternate download mechanisms.
 
 ## KEYBOARD FIRST (non-negotiable)
 
@@ -158,6 +173,7 @@ If a site has a guide, you will see it. If you don't see a guide, the site is no
 | Cloudflare Dashboard | `sites/dash_cloudflare_com/guide.md` | Before any Cloudflare operation (Quick Search, ARIA tablist navigation, Email Routing, DNS) |
 | Discord | `sites/discord_com/guide.md` | Before any Discord operation (messaging, navigation, voice) |
 | Google Docs/Sheets | `sites/docs_google_com/guide.md` | Before any Docs/Sheets/Slides operation |
+| Google Drive | `sites/drive_google_com/guide.md` | Before downloading or exporting Drive files |
 | Facebook | `sites/facebook_com/guide.md` | Before any Facebook operation (groups, feed, chat, posts) |
 | Gmail | `sites/gmail_com/guide.md` | Before any Gmail operation (compose, reply, read inbox, search, delete) |
 | Google Search | `sites/google_com/guide.md` | Before any Google Search operation |

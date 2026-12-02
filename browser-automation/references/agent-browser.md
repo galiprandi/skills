@@ -11,6 +11,8 @@ node .agents/skills/browser-automation/scripts/browser.js exec <agent-browser-cm
 
 `exec` forwards args to `agent-browser` unchanged. Everything below that is not a wrapper command goes through `exec`.
 
+For file downloads, do not use `exec download` or manual clicks. Use the wrapper command `download <selector> <path>`: it clicks the control, waits for the download, saves inside the repo, and verifies a non-empty file.
+
 ## Command hierarchy (semantic first)
 
 Pick the first level that can do the job:
@@ -48,7 +50,7 @@ Key names use `+` chords: `Control`, `Alt`, `Shift`, `Meta` (e.g. `Control+x`, `
 
 | Group | Commands |
 |---|---|
-| Elements | `dblclick`, `hover`, `focus`, `check`, `uncheck`, `select <sel> <val>`, `drag`, `upload <sel> <files>`, `download` |
+| Elements | `dblclick`, `hover`, `focus`, `check`, `uncheck`, `select <sel> <val>`, `drag`, `upload <sel> <files>` |
 | Navigation | `back`, `forward`, `reload`, `pushstate <url>` (SPA nav) |
 | Get info | `get text|html|value|attr|title|url|count|box|styles` |
 | State checks | `is visible|enabled|checked <sel>` |

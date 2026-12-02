@@ -18,6 +18,7 @@ Without a global install, `npx agent-browser <cmd>` works too.
 ## Configuration
 
 - `agent-browser.json` at the consuming repo root: committed, repo-scoped defaults (namespace, profile, headed, downloads, screenshots). The skill ships a template (`scripts/agent-browser.template.json`); the wrapper auto-copies it into the repo root on first use, substituting the repo name as namespace — never overwrites an existing file.
+- `downloadPath: "./downloads"` means `<repo>/downloads`, not `~/downloads`. For agent-visible file downloads, prefer `browser.js download <selector> <path>`, which controls the destination explicitly and verifies the result.
 - Env vars the wrapper sets on its own (do not configure by hand):
   - `AGENT_BROWSER_PROFILE` → repo's `.browser-profile/`
   - `AGENT_BROWSER_NAMESPACE` → repo directory name (per-repo daemon isolation)

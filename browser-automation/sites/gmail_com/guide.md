@@ -825,6 +825,24 @@ Gmail supports multiple accounts in the same browser. The URL pattern includes t
 - `mail.google.com/mail/u/0/` — first account
 - `mail.google.com/mail/u/1/` — second account
 
+## Downloading attachments (validated 2026-12-02)
+
+Canonical path: use Gmail's real **Download all attachments** control and the wrapper's managed download command. This produces one ZIP in `<repo>/downloads/`. Do not use `fetch()`, attachment URLs, base64, or ad-hoc synthetic links.
+
+Even when only one attachment is needed, use the all-attachments ZIP and extract/select locally. Individual attachment controls may open a preview instead of downloading.
+
+1. Open the message.
+2. Take a fresh interactive snapshot and locate **"Descargar todos los archivos adjuntos"** / **"Download all attachments"**.
+3. Download with the wrapper:
+
+```bash
+node .agents/skills/browser-automation/scripts/browser.js download "@eN" "attachments.zip"
+```
+
+4. Use the ZIP only after the command exits successfully. The wrapper verifies that the file exists and is non-empty. Extract or inspect it locally with normal shell tools.
+
+If the control is absent or the command fails, stop and report the exact error. Do not fall back to `fetch()` or synthetic links.
+
 ## Anti-patterns
 
 - **Don't** navigate the UI just to check unread count — use the Atom feed
@@ -834,6 +852,7 @@ Gmail supports multiple accounts in the same browser. The URL pattern includes t
 - **Don't** use `keyboard type` for long multiline body text — use `fill @eN` or eval with native setter
 - **Don't** navigate to `#inbox` expecting all emails — Gmail splits into categories, use `#all`
 - **Don't** archive emails without explicit user confirmation — always ask first
+- **Don't** download attachments with `fetch()`, attachment URLs, base64, or synthetic links — use only the managed download flow above
 
 ## Compose via URL params + attachment upload (validated 2026-11-14)
 
