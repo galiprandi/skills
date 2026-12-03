@@ -63,6 +63,7 @@ Avoid installing every skill blindly: some are environment-specific and require 
 | `autogen` | Extracting a successful workflow into a reusable skill | Existing agent workflow worth preserving | Meta/agent maintenance |
 | `browser-automation` | Automating authenticated web apps in a real browser | Node.js, Chrome, `agent-browser` | General |
 | `context-organizer` | Maintaining repository context files and behavior documentation | Repository with docs/tests | Opinionated/general |
+| `google-workspace-cli` | Reading and writing Gmail, Calendar, People, Tasks, Drive, Docs, Sheets and Slides from the shell with the official Google Workspace CLI, including the full setup of project, APIs, OAuth client and login | `gwscli`, `gcloud`, a browser for the four Google web steps | General, Google suite users |
 | `like-me` | Writing in Germán's public voice across professional messages, LinkedIn posts, long-form content, casual chats, PR comments, and concise agent replies | No external service | Personal voice/public-safe |
 | `litellm-sources` | Answering LiteLLM questions only from current official sources | Network access to LiteLLM sources | Specialized |
 | `media-to-text` | Converting images, audio, video, and PDFs into text | Groq/Gemini API access; local PDF tools when available | General, key-dependent |
