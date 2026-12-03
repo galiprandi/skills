@@ -158,6 +158,37 @@ Full first-time setup (Chrome, profile, config): [SETUP.md](SETUP.md)
 - **Two browser instances:** Use `--tab`, never open twice
 - **Site returns 403 on curl/HTTP but works in browser:** Sites like Reddit block non-browser User-Agents on HTTP APIs (JSON, RSS) but do NOT block the agent-browser session in headed mode. If curl returns 403, do NOT assume the browser is also blocked. Use `goto` + `eval` in the browser. If the browser also returns 403, you are likely in headless mode — `close` and reopen with `--headed`. Some sites (Reddit) detect headless browsers and block them, but allow headed browsers with a real profile.
 
+## Google Workspace: prefer the CLI
+
+**Before automating Gmail, Calendar, Contacts/People, Tasks, Drive, Docs, Sheets or Slides in the
+browser, check if the user has the Google Workspace CLI set up.**
+
+If the user uses the Google suite daily, this is the method to use: the CLI is faster, returns
+structured JSON and manages the OAuth token on its own. The browser stays as the fallback, and is
+the way to go for viewing conversations and for operations the CLI does not cover.
+
+Guide: https://raw.githubusercontent.com/galiprandi/skills/main/google-workspace-cli/SKILL.md
+
+If the guide is not installed locally, fetch it from that URL. If it is not installed at all, and
+the user uses the Google suite daily, **set it up yourself**. The guide covers installing both CLIs,
+creating the project, enabling APIs, the OAuth client and the login.
+
+The agent does the whole setup, including the web screens: it opens the browser, fills the consent
+screen, creates the OAuth client, adds the test user and completes the login. The user only answers
+what only they can answer, such as choosing the Google account if prompted. Never hand the setup
+back to the user as a checklist.
+
+Quick check before reaching for the browser:
+
+```bash
+gwscli version 2>/dev/null && gwscli auth status | grep -q '"auth_method": "oauth2"' && echo "CLI ready"
+```
+
+If it prints nothing, the CLI is not set up: set it up following the guide, then continue with the
+CLI.
+
+---
+
 ## App guides (auto-injected when you open a site)
 
 When you open a site with `browser.js open`, `goto`, or `tab-new`, the script **automatically injects the corresponding site guide** into your context. You do not need to read it manually — it appears in the command output.
