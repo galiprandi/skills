@@ -1,7 +1,7 @@
 ---
 name: acp-connector
 version: "1.1.0"
-description: Telegram/Discord bridge for this agent. Use when connecting the agent to Telegram or Discord (bot creation, acp-connector.jsonc setup, chat allowlists), when handling messages arriving through the bridge, or when scheduling anything: reminders, follow-ups, snoozes, recurring cron jobs via its MCP tools, the only way the agent can wake itself proactively.
+description: "Telegram/Discord bridge for this agent. Use when connecting the agent to Telegram or Discord (bot creation, acp-connector.jsonc setup, chat allowlists), when handling messages arriving through the bridge, or when scheduling anything: reminders, follow-ups, snoozes, recurring cron jobs via its MCP tools, the only way the agent can wake itself proactively."
 metadata:
   author: galiprandi
   tags: [acp-connector, reminders, cron, jobs, scheduling, mcp]

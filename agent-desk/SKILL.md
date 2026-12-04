@@ -1,7 +1,7 @@
 ---
 name: agent-desk
 version: "1.0.0"
-description: Manage tasks, events, sessions, reminders and relationships via the agent-desk dashboard. Use when tracking work, creating or checking calendar events and reminders, recording session continuity, or when the user asks about their tasks/schedule. Requires browser-automation skill for eval access.
+description: "Manage tasks, events, sessions, reminders and relationships via the agent-desk dashboard. Use when tracking work, creating or checking calendar events and reminders, recording session continuity, or when the user asks about their tasks/schedule. Requires browser-automation skill for eval access."
 allowed-tools: Bash(playwright-cli:*) Bash(npx:*) Bash(node:*)
 metadata:
   author: galiprandi

@@ -1,7 +1,7 @@
 ---
 name: remote-desktop
 version: "1.1.1"
-description: Give the user temporary control of this machine's desktop when a step needs a human hand on screen: typing a password or 2FA, solving a captcha or anti-bot challenge, approving a system prompt, or simply looking at the desktop. Reach for it as soon as the user must log in or verify something on screen, do not wait to be asked. Ephemeral by design: start it, say what the link is for, stop it when done.
+description: "Give the user temporary control of this machine's desktop when a step needs a human hand on screen: typing a password or 2FA, solving a captcha or anti-bot challenge, approving a system prompt, or simply looking at the desktop. Reach for it as soon as the user must log in or verify something on screen, do not wait to be asked. Ephemeral by design: start it, say what the link is for, stop it when done."
 allowed-tools: Bash(*)
 metadata:
   author: galiprandi
