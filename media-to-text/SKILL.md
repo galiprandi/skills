@@ -1,6 +1,6 @@
 ---
 name: media-to-text
-description: Convierte imagenes, audio, video y PDF a texto usando APIs externas (Groq Whisper para media larga, Gemini para imagen/audio/video/PDF). Usar cuando el agente reciba archivos multimedia, fotos, audios, videos o PDFs escaneados y el modelo no pueda procesarlos directamente. Cubre OCR, transcripcion y descripcion de contenido visual.
+description: Convert images, audio, video and PDFs to text using external APIs (Groq Whisper for long media, Gemini for image/audio/video/PDF). Use when the agent receives media the model cannot process directly: voice notes or audio messages (including ones arriving through Telegram/Discord bridges), photos, videos, scanned PDFs. Covers OCR, transcription and visual content description.
 ---
 
 # media-to-text

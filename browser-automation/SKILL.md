@@ -1,7 +1,7 @@
 ---
 name: browser-automation
 version: "2.1.0"
-description: Control a dedicated browser via agent-browser (Vercel). Use when automating web apps, user-directed data extraction, filling forms, or navigating SPAs. Do NOT use for desktop apps or API-only integrations.
+description: Control a dedicated browser via agent-browser (Vercel). Use for ANY website or web app work: logging in, checking or replying to messages (WhatsApp, Gmail, LinkedIn, Instagram), filling forms, downloading files or reports, extracting data, navigating SPAs. Always consult the site's guide in sites/ before acting. Do NOT use for desktop apps or pure API-only integrations.
 allowed-tools: Bash(agent-browser:*) Bash(npx:*) Bash(npm:*) Bash(node:*)
 metadata:
   author: galiprandi
