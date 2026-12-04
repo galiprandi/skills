@@ -52,6 +52,16 @@ npx skills update
 
 Avoid installing every skill blindly: some are environment-specific and require private infrastructure, credentials, devices, or MCP servers.
 
+## Choose quickly
+
+- **Web or Android automation:** `browser-automation`, `android-automation`
+- **Google suite shell access:** `google-workspace-cli` (prefer it over browser automation for Gmail, Calendar, contacts, tasks, and Drive when a shell is available)
+- **Personal-assistant data and memory:** `assistant`, `agent-desk`, `acp-connector`
+- **Media extraction and audio output:** `media-to-text`, `tts`
+- **Agent self-maintenance:** `autogen`, `self-review`, `context-organizer`
+- **Writing and domain knowledge:** `like-me`, `litellm-sources`, `react-tools`
+- **Human-in-the-loop machine access:** `remote-desktop`
+
 ## Skills inventory
 
 | Skill | Use when | Requires | Audience |
@@ -63,7 +73,7 @@ Avoid installing every skill blindly: some are environment-specific and require 
 | `autogen` | Extracting a successful workflow into a reusable skill | Existing agent workflow worth preserving | Meta/agent maintenance |
 | `browser-automation` | Automating authenticated web apps in a real browser | Node.js, Chrome, `agent-browser` | General |
 | `context-organizer` | Maintaining repository context files and behavior documentation | Repository with docs/tests | Opinionated/general |
-| `google-workspace-cli` | Reading and writing Gmail, Calendar, People, Tasks, Drive, Docs, Sheets and Slides from the shell with the official Google Workspace CLI, including the full setup of project, APIs, OAuth client and login | `gwscli`, `gcloud`, a browser for the four Google web steps | General, Google suite users |
+| `google-workspace-cli` | Reading and writing Gmail, Calendar, People, Tasks, Drive, Docs, Sheets and Slides from the shell with the official Google Workspace CLI; includes project, API, OAuth client, and login setup | `gwscli`, `gcloud`, a browser for the required Google web consent steps | General, Google suite users |
 | `like-me` | Writing in Germán's public voice across professional messages, LinkedIn posts, long-form content, casual chats, PR comments, and concise agent replies | No external service | Personal voice/public-safe |
 | `litellm-sources` | Answering LiteLLM questions only from current official sources | Network access to LiteLLM sources | Specialized |
 | `media-to-text` | Converting images, audio, video, and PDFs into text | Groq/Gemini API access; local PDF tools when available | General, key-dependent |
