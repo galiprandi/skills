@@ -1,6 +1,7 @@
 ---
 name: self-reflex
-description: Self-learning loop — capture successful procedures and user corrections as verified, reusable skills. Triggers automatically when the user flags a workflow as successful ("it works!", "perfect"), when a task takes more than 4 iterations or multiple tool corrections to succeed, and especially when the user corrects HOW something is done (procedural correction). Always checks existing skills first, prefers editing over creating, and never persists a correction on its own interpretation: it interrogates the user about generalization, exceptions and ambiguities before writing — the user has the final word.
+description: >-
+  Self-learning loop — capture successful procedures and user corrections as verified, reusable skills. Triggers automatically when the user flags a workflow as successful ("it works!", "perfect"), when a task takes more than 4 iterations or multiple tool corrections to succeed, and especially when the user corrects HOW something is done (procedural correction). Always checks existing skills first, prefers editing over creating, and never persists a correction on its own interpretation: it interrogates the user about generalization, exceptions and ambiguities before writing — the user has the final word.
 category: memory
 ---
 
