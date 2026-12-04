@@ -1,17 +1,17 @@
 ---
-name: self-review
-version: "1.0.0"
+name: self-reflection
+version: "1.1.0"
 description: Detect drift in the agent's own memory — contradictions, stale assumptions, unpersisted rejections, duplicate or broken skills. Use inline whenever a correction, failure or contradiction surfaces mid-work (log one observation and move on), when the journal reaches threshold, when the user says "revisate"/"review yourself", or as a 60-day fallback. Never auto-fixes identity, preferences or skills — only reports max 3 advisories with evidence.
 metadata:
   author: galiprandi
-  tags: [self-review, drift, memory-hygiene, advisories, continuous-improvement]
+  tags: [self-reflection, drift, memory-hygiene, advisories, continuous-improvement]
 ---
 
-# Self-Review — memory drift detection
+# self-reflection — memory drift detection
 
 Long-lived agents accumulate contradictions across their memory layers (profile, desk, skills, learnings, crons). This skill is the hygiene mechanism: capture small signals inline while working, then run a rare, evidence-backed review that surfaces at most 3 advisories for the user to decide. It creates nothing and fixes nothing on its own.
 
-Relationship to `autogen`: autogen writes new knowledge after success; self-review audits existing knowledge for rot. They never overlap.
+Relationship to `self-reflex`: self-reflex owns the fast learning loop for **procedural** knowledge — it writes or updates skills immediately after confirmed success or a procedural correction. self-reflection audits all memory layers later for rot and never writes procedures. Boundary rule: corrections about *how things are done* belong to self-reflex (act now); corrections about *preferences, identity, tone, privacy or authority* belong to this journal (defer to user decision).
 
 ## Two modes, never a third
 
@@ -26,14 +26,14 @@ When any of these signals fire **during normal work**, append one line to the jo
 
 Signals:
 
-- The user corrects you or shows frustration about something you believed.
+- The user corrects a preference, or shows frustration about something you believed. (Procedural corrections are self-reflex's job — log here only if they were NOT persisted into a skill.)
 - A tool/selector/login fails twice in a row, contradicting a skill's docs.
 - Two memory layers disagree (profile vs config, skill vs skill, docs vs reality).
 - A skill's instructions produce a wrong or outdated result.
 - The user rejects a proposal and the rejection is not yet persisted anywhere.
 - You notice duplicated/overlapping skills or stale TODOs while editing them.
 
-Journal location: `.agents/self-review/journal.jsonl` in the agent home repo (create the dir; treat it as local state, never commit it — it may quote user messages).
+Journal location: `.agents/self-reflection/journal.jsonl` in the agent home repo (create the dir; treat it as local state, never commit it — it may quote user messages).
 
 One JSON object per line:
 
@@ -56,7 +56,7 @@ Run a full review when the FIRST of these fires:
 
 1. **Threshold** — journal reaches 5 observations since last review (configurable via `threshold` in state).
 2. **Severe** — a single observation contradicts an explicit user preference. Run at the next natural pause (task completion or cron wake), never mid-task.
-3. **Manual** — user says "revisate", "review yourself", "self-review".
+3. **Manual** — user says "revisate", "review yourself", "self-reflect".
 4. **Fallback** — 60 days passed with no review, regardless of journal size. Rot can be invisible: unused skills, crons that never fired.
 
 Bonus trigger at zero marginal cost: when a cron wake happens for any other reason, check the journal count first.
@@ -118,7 +118,7 @@ User replies like `A01 opción 2` must be honored and the outcome persisted.
 
 ## State and anti-noise
 
-State file: `.agents/self-review/state.json` — schema:
+State file: `.agents/self-reflection/state.json` — schema:
 
 ```json
 {
@@ -135,7 +135,7 @@ Rules:
 - Snoozed findings resurface only after their date.
 - Rejected patterns also apply to future similar proposals, not just the exact finding.
 - If agent-desk is available, mirror advisory state into `agentAPI.config` under `self_review` so it survives repo migration; files are the fallback.
-- Full report of every review goes to `.agents/self-review/reports/<date>.md` (also local, uncommitted).
+- Full report of every review goes to `.agents/self-reflection/reports/<date>.md` (also local, uncommitted).
 
 ## Hard limits
 

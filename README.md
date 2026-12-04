@@ -58,7 +58,7 @@ Avoid installing every skill blindly: some are environment-specific and require 
 - **Google suite shell access:** `google-workspace-cli` (prefer it over browser automation for Gmail, Calendar, contacts, tasks, and Drive when a shell is available)
 - **Personal-assistant data and memory:** `assistant`, `agent-desk`, `acp-connector`
 - **Media extraction and audio output:** `media-to-text`, `tts`
-- **Agent self-maintenance:** `autogen`, `self-review`, `context-organizer`
+- **Agent self-maintenance:** `self-reflex`, `self-reflection`, `context-organizer`
 - **Writing and domain knowledge:** `like-me`, `litellm-sources`, `react-tools`
 - **Human-in-the-loop machine access:** `remote-desktop`
 
@@ -70,7 +70,7 @@ Avoid installing every skill blindly: some are environment-specific and require 
 | `agent-desk` | Managing tasks, events, sessions, and relationships in agent-desk | agent-desk deployment, `browser-automation` | Environment-specific |
 | `android-automation` | Controlling Android apps or devices through adb | adb, Android device or emulator | General |
 | `assistant` | Managing people/contact data with exhaustive Google Contacts field coverage, relationship direction, CSV fallback templates, deduplication, and write-safety rules | Google account or local CSV; `browser-automation` for UI work | Personal assistants/bots |
-| `autogen` | Extracting a successful workflow into a reusable skill | Existing agent workflow worth preserving | Meta/agent maintenance |
+| `self-reflex` | Self-learning loop: capturing successful procedures and procedural corrections as verified skills, preferring edits over new files | Existing agent workflow worth preserving | Meta/agent maintenance |
 | `browser-automation` | Automating authenticated web apps in a real browser | Node.js, Chrome, `agent-browser` | General |
 | `context-organizer` | Maintaining repository context files and behavior documentation | Repository with docs/tests | Opinionated/general |
 | `google-workspace-cli` | Reading and writing Gmail, Calendar, People, Tasks, Drive, Docs, Sheets and Slides from the shell with the official Google Workspace CLI; includes project, API, OAuth client, and login setup | `gwscli`, `gcloud`, a browser for the required Google web consent steps | General, Google suite users |
@@ -79,7 +79,7 @@ Avoid installing every skill blindly: some are environment-specific and require 
 | `media-to-text` | Converting images, audio, video, and PDFs into text | Groq/Gemini API access; local PDF tools when available | General, key-dependent |
 | `react-tools` | Using `@galiprandi/react-tools` components and hooks correctly | React project using that library | General |
 | `remote-desktop` | Letting a human temporarily control the machine for login, captcha, or visual inspection | Remote desktop/tunnel setup | Environment-specific |
-| `self-review` | Detecting drift in the agent's own memory: contradictions, stale assumptions, unpersisted rejections, duplicate or broken skills | Agent home repo with memory layers | Meta/agent maintenance |
+| `self-reflection` | Detecting drift in the agent's own memory: contradictions, stale assumptions, unpersisted rejections, duplicate or broken skills | Agent home repo with memory layers | Meta/agent maintenance |
 | `tts` | Converting text or digests into speech audio | `edge-tts` | General |
 
 ## How this repository is organized
