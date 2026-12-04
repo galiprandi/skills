@@ -273,8 +273,7 @@ resource-limited hosts this is what actually kills the browser.
 - When a task is **fully finished**, close its working tabs:
   `node .agents/skills/browser-automation/scripts/browser.js tab-close <name>`
   (ids from `tab-list` also accepted).
-- Keep open only tabs with durable value (e.g. the agent-desk homepage);
-  everything else is a leak you own.
+- Keep open only tabs with durable value; everything else is a leak you own.
 - Before opening a new tab for a task, check `tab-list` — often an
   existing tab can be reused with `goto`.
 - The browser itself stays open between tasks; this rule is about tabs,

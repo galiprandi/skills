@@ -68,7 +68,7 @@ Bonus trigger at zero marginal cost: when a cron wake happens for any other reas
 Read, modify nothing:
 
 - Identity/profile layer (e.g. `agent/profile/`, `.agents/profile/`, AGENTS.md profile sections)
-- Working state: agent-desk (tasks, config, events) if present; otherwise local equivalents
+- Working state: tasks, config, events in whatever local form they exist
 - `.agents/skills/` — all SKILL.md files
 - Learnings/staging dirs
 - Active crons/routines/reminders
@@ -134,7 +134,6 @@ Rules:
 - A rejected finding never resurfaces. Fingerprint = normalized hash of title + evidence keys.
 - Snoozed findings resurface only after their date.
 - Rejected patterns also apply to future similar proposals, not just the exact finding.
-- If agent-desk is available, mirror advisory state into `agentAPI.config` under `self_review` so it survives repo migration; files are the fallback.
 - Full report of every review goes to `.agents/self-reflection/reports/<date>.md` (also local, uncommitted).
 
 ## Hard limits
