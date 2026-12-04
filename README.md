@@ -56,7 +56,7 @@ Avoid installing every skill blindly: some are environment-specific and require 
 
 - **Web or Android automation:** `browser-automation`, `android-automation`
 - **Google suite shell access:** `google-workspace-cli` (prefer it over browser automation for Gmail, Calendar, contacts, tasks, and Drive when a shell is available)
-- **Personal-assistant data and memory:** `assistant`, `acp-connector`
+- **Personal-assistant data and memory:** `assistant`, `agent-desk`, `acp-connector`
 - **Media extraction and audio output:** `media-to-text`, `tts`
 - **Agent self-maintenance:** `self-reflex`, `self-reflection`, `context-organizer`
 - **Writing and domain knowledge:** `like-me`, `litellm-sources`, `react-tools`
@@ -67,6 +67,7 @@ Avoid installing every skill blindly: some are environment-specific and require 
 | Skill | Use when | Requires | Audience |
 |---|---|---|---|
 | `acp-connector` | Scheduling follow-ups, snoozed checks, or recurring jobs through the acp-connector bridge | acp-connector MCP environment | Environment-specific |
+| `agent-desk` | Managing tasks, events, sessions, and relationships in agent-desk | agent-desk deployment, `browser-automation` | Environment-specific |
 | `android-automation` | Controlling Android apps or devices through adb | adb, Android device or emulator | General |
 | `assistant` | Managing people/contact data with exhaustive Google Contacts field coverage, relationship direction, CSV fallback templates, deduplication, and write-safety rules | Google account or local CSV; `browser-automation` for UI work | Personal assistants/bots |
 | `self-reflex` | Self-learning loop: capturing successful procedures and procedural corrections as verified skills, preferring edits over new files | Existing agent workflow worth preserving | Meta/agent maintenance |
