@@ -9,6 +9,36 @@ via CLI. The goal is to keep them few, guided and verifiable.
 
 ---
 
+## 0. Interactive auth commands: read BEFORE running any of them
+
+`gcloud auth login` and `gwscli auth login` are interactive and long-lived.
+Agents repeatedly fail them by treating them as normal commands. Rules learned
+the hard way:
+
+- **Always run them in a persistent TTY session from the start**, never in a
+  one-shot shell. A process started in a fire-and-forget shell dies with the
+  shell, and the OAuth listener dies with it. Restarting in a TTY after a
+  failure wastes the whole flow.
+- **Never transcribe a URL by reading the terminal.** Auth URLs are very
+  long and narrow terminals wrap them; a retyped or patched URL is an error
+  factory. Capture it mechanically instead: redirect output to a file
+  (`gcloud auth login --no-launch-browser 2>&1 | tee /tmp/auth.log` or
+  reading the TTY scrollback programmatically) and copy from there.
+- **Widen the terminal before starting** if you must read output visually.
+- **`gcloud auth login` needs a paste-back**: after consenting in the browser,
+  Google shows a code that must be pasted back into the waiting prompt. The
+  TTY session must stay open and attended; do not start it and walk away.
+- **`gwscli auth login` opens a listener on 127.0.0.1:<random port> with a
+  5-minute window.** Prepare everything before launching it (browser open,
+  Google session already logged in with the right account), then run it and
+  complete the browser steps immediately.
+- The browser that completes the consent must be on the SAME machine as the
+  listener. In the assistant context that means the automated browser.
+- Never improvise by patching URLs from previous runs: state, port and
+  challenge differ per run. If a run dies, restart the command cleanly.
+
+---
+
 ## 1. Install the required CLIs
 
 ### 1.1 Google Workspace CLI (`gwscli`)
