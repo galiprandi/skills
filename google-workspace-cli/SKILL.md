@@ -19,6 +19,14 @@ gwscli auth status
 - If it fails, the binary is missing, or there is no refresh token → follow
   [references/setup.md](references/setup.md) (one-time install + project + OAuth per machine).
 
+**Before starting the setup, tell the user what is coming.** It is a one-time
+process with several steps (install, cloud project, enabling APIs, OAuth
+client, their login) and it can take several minutes, much of it silent
+command output they never see. A user staring at nothing assumes it broke.
+Say it upfront in one line ("this is a one-time setup, it takes a few
+minutes, I'll tell you when it's done") and keep them posted at each
+milestone, in their language, without technical detail.
+
 ## Usage
 
 Flags are discovered with `--help`, which queries the backend and returns the current ones.
