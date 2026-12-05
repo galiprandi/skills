@@ -1,6 +1,6 @@
 ---
 name: google-workspace-cli
-description: Read and write Gmail, Google Calendar, Contacts/People, Tasks, Drive, Docs, Sheets and Slides from the shell with the official Google Workspace CLI (gwscli). Use whenever the agent needs Gmail, Calendar, contacts, tasks or Drive data on a machine with its own shell, when setting up that access from scratch (gcloud project, APIs, OAuth client, login), or when the user uses the Google suite daily and asks for anything that lives in it. Covers installation, project setup, the web-only OAuth steps, token refresh, per-service commands, file downloads and the frequent errors. Prefer this over the browser for the Google suite.
+description: "Read and write Gmail, Google Calendar, Contacts/People, Tasks, Drive, Docs, Sheets and Slides from the shell with the official Google Workspace CLI (gwscli). Use whenever the agent needs Gmail, Calendar, contacts, tasks or Drive data on a machine with its own shell, when setting up that access from scratch (gcloud project, APIs, OAuth client, login), or when the user uses the Google suite daily and asks for anything that lives in it. Covers installation, project setup, the web-only OAuth steps, token refresh, per-service commands, file downloads and the frequent errors. Prefer this over the browser for the Google suite."
 ---
 
 # Google Workspace CLI
