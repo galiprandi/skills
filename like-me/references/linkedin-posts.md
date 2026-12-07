@@ -1,6 +1,6 @@
 # LinkedIn post voice
 
-Use for LinkedIn feed posts, launch posts, technical social posts, and public professional commentary.
+Use for technical social posts and replies: LinkedIn feed posts, X/Twitter posts and replies, launch posts, and public professional commentary.
 
 ## Shape
 

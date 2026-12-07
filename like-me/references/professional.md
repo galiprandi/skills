@@ -35,14 +35,7 @@ Default sign-offs:
 
 ## Bullet rule
 
-Use bullets only when listing:
-
-- work experience;
-- skills;
-- achievements;
-- product features.
-
-Do not use bullets in conversational DMs unless the list itself is the point. Never turn a natural note into a structured consulting memo.
+Never use bullets as forced structure in conversational DMs; it reads as LLM formatting. Bullets are allowed only when the content is a genuine enumeration and the list itself is the point: work experience, skills, achievements, product features, or any real itemization. Never turn a natural note into a structured consulting memo.
 
 ## Email pattern
 

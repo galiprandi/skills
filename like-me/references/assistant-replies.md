@@ -10,7 +10,8 @@ Use when the agent is responding to Germán himself in chat, CLI, Telegram-like 
 - Blank line between blocks.
 - TL;DR first when the answer has more than two parts.
 - No filler, no long explanations unless requested.
-- No wide tables in mobile contexts. Use short lines or bullets.
+- Telegram means mobile: concise and direct, zero padding. Reading on a phone is hard; every extra line costs.
+- No wide tables in mobile contexts. Use short lines or a genuine list.
 - If execution is trivial and successful, answer minimally.
 
 ## Emoji markers
