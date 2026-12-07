@@ -181,7 +181,7 @@ node .agents/skills/browser-automation/scripts/browser.js goto "https://www.link
 
 ### Open by name (FALLBACK — unreliable)
 
-Click `.msg-conversation-listitem` matching h3 text. CRITICAL: verify thread ID in URL after click — sidebar clicks often fail to navigate. Prefer thread ID method above. If threadId doesn't match expected, STOP — retry with eval `.click()` on the `<h3>` directly, or use the bulk inbox fetch to get the thread ID and navigate by URL.
+Click `.msg-conversation-listitem` matching h3 text. CRITICAL: verify thread identity before typing (recipient name + known message snippet in the thread container, or thread ID in URL). Sidebar clicks often fail to navigate or silently keep the previous thread. Verified 2026-12-07: an eval `.click()` on the conversation `<li>` inside the messaging panel switched the active thread and attached the composer to it — but this is not guaranteed, so always run the identity check and fall back to thread-URL navigation when it fails.
 
 ### Send via UI — tiptap fix (validated 2026-08-10)
 
@@ -215,7 +215,7 @@ node .agents/skills/browser-automation/scripts/browser.js goto "<that href>"
 
 **Post-send verification (added 2026-12-01):** clicking Send can silently fail and leave the text as a draft. After clicking, verify the message appears as a SENT event (timestamp + sender name in `.msg-s-event-listitem`/`.msg-s-message-group`) AND the compose box is empty. If the text is still in the box or no sent event appears → click `button.msg-form__send-button` again and re-verify. A draft state shows "Attach an image for your draft conversation" in the UI.
 
-**Try first (semantic-first):** click the composer (snapshot ref or `find role textbox`), then `exec keyboard inserttext "<text>"` — `inserttext` inserts without key events and may satisfy rich editors. (unverified after agent-browser migration — validate on next use.)
+**Try first (semantic-first):** click the composer (snapshot ref or `find role textbox`), then `exec keyboard inserttext "<text>"` — `inserttext` inserts without key events and may satisfy rich editors. (verified 2026-12-07 on the messaging composer: single-line text lands in the draft, Send enables, message delivers — still run the mandatory recipient check and post-send verification below)
 
 **Documented fallback (eval):** tiptap ignores `innerText`, `textContent`, `execCommand`, `fill`, and `keyboard type`. The proven way to trigger the framework's internal state and enable the Send button is to dispatch a `beforeinput` event with `inputType: 'insertFromPaste'` after setting `innerHTML`:
 
@@ -503,7 +503,7 @@ See [posting.md](posting.md) for the full posting workflow (composer variants, t
 ## Multiline messages (verified 2026-10-24)
 - `exec keyboard type` does NOT interpret `\n` — they stay as literal characters in the sent text.
 - For multiline: `keyboard type` per chunk + `press Shift+Enter` between paragraphs (plain Enter SENDS the message in LinkedIn's composer).
-- Alternative: `exec keyboard inserttext` with the full text (unverified after agent-browser migration), or paste via eval with innerHTML and `<br>`/`data-start` for many paragraphs.
+- Alternative: `exec keyboard inserttext` with the full text (verified 2026-12-07 for single-line text on the messaging composer; multiline `\n` handling unverified), or paste via eval with innerHTML and `<br>`/`data-start` for many paragraphs.
 
 ## Profile editing — summary, experience, languages (validated 2026-11-14)
 
