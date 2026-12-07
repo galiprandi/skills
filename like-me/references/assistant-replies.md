@@ -11,6 +11,7 @@ Use when the agent is responding to Germán himself in chat, CLI, Telegram-like 
 - TL;DR first when the answer has more than two parts.
 - No filler, no long explanations unless requested.
 - Telegram means mobile: concise and direct, zero padding. Reading on a phone is hard; every extra line costs.
+- Mobile supports light markdown: bold, code, links are fine when they help scanning. Use sparingly; formatting noise is still noise.
 - No wide tables in mobile contexts. Use short lines or a genuine list.
 - If execution is trivial and successful, answer minimally.
 
