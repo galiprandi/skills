@@ -351,26 +351,38 @@ node .agents/skills/browser-automation/scripts/browser.js goto "https://www.link
 ### Search jobs with Easy Apply
 
 ```
-URL: https://www.linkedin.com/jobs/search/?keywords=<kw>&location=<loc>&f_AL=true&f_WT=2&sortBy=DD
+URL: https://www.linkedin.com/jobs/search-results/?keywords=<kw>&f_AL=true&sortBy=DD
 Easy Apply badge: generic "Easy Apply" in job list cards (not just detail panel)
 ```
 
 URL parameters:
 - `f_AL=true` = Easy Apply only
-- `f_WT=2` = Remote only
 - `sortBy=DD` = sorted by date (most recent first)
 - Keywords with OR (URL encoded): `%22<Role1>%22%20OR%20%22<Role2>%22`
-- `location=Worldwide` = override the user's profile location filter (critical for remote jobs)
 
-**Location filter gotcha:** LinkedIn persists the user's profile location (e.g: "United Arab Emirates") as the default search location. Even with `f_WT=2` (remote), results are scoped to that location's job market, severely limiting results. Always include `&location=Worldwide` in search URLs to get global remote jobs. Without it, searches may return 0-7 results instead of 20+.
+**New jobs UI (validated 2026-12-08):**
 
-**Pagination:** ~25 results per page. Either scroll (`window.scrollBy(0, 5000)` + wait + extract) or use `&start=25` for page 2, `&start=50` for page 3.
+- `/jobs/search/` now **redirects to `/jobs/search-results/` and drops filter params**. Build the `search-results` URL directly.
+- `location=`, `geoId=`, `f_WT=2` (remote) are **ignored** in the new UI — results stay scoped to the profile's location market. Filter location client-side per card instead.
+- `f_AL=true` and `sortBy=DD` still work.
+- **No stable selectors:** cards have no `.job-card-container`, `data-job-id`, or `/jobs/view/` anchors — classes are obfuscated and rotate. Do not rely on class names.
+- **Card structure:** the results list is a container whose children alternate card `DIV`s and `HR` separators. Find it as the `div` with the most card-like `DIV` children (innerText 40-1200 chars) among elements containing ≥4 badge texts (`Posted`, `early applicant`, `Easy Apply`, `Actively reviewing`, `Viewed`). Tag cards with a `data-*` attribute for later clicking.
+- **Card text parse:** `innerText` lines = title (duplicated), company, location, then badges/date. First unique line is the title; next non-badge line is company; next is location.
+- **Job URL:** cards expose no link. Click the card → SPA sets `?currentJobId=<id>` → canonical page is `/jobs/view/<id>/`.
+- **Apply button:** detail pane has `main button` with text `Easy Apply` / `Solicitud sencilla` — match by text, not class.
+- **Safety:** always verify the detail-pane title matches the intended job before applying (stale card clicks silently retarget the pane).
 
-```bash
-node .agents/skills/browser-automation/scripts/browser.js goto "https://www.linkedin.com/jobs/search/?keywords=<keywords>&location=<loc>&f_AL=true&f_WT=2&sortBy=DD"
-# Poll for main (up to 10s), then extract:
-# querySelectorAll('main .job-card-container, [data-job-id]') → map { title: h3/.job-title, company: h4/.company-name, easyApply: textContent.includes('Easy Apply'), url: a[href] }
+**Legacy UI (pre-2025, keep as fallback):**
+
 ```
+URL: https://www.linkedin.com/jobs/search/?keywords=<kw>&location=<loc>&f_AL=true&f_WT=2&sortBy=DD
+Cards: main .job-card-container, [data-job-id], .jobs-search-results__list-item, li[data-occludable-job-id]
+Extract: h3/.job-title, h4/.company-name, a[href*="/jobs/view/"]
+```
+
+**Location filter gotcha (legacy UI):** LinkedIn persists the user's profile location as the default search location. Even with `f_WT=2` (remote), results are scoped to that location's job market. Always include `&location=Worldwide` — without it, searches may return 0-7 results instead of 20+.
+
+**Pagination:** ~25 results per page. Either scroll or paginate; the new UI virtualizes the list, so scroll to load more cards before extracting.
 
 ### Post search for job openings (content search)
 
