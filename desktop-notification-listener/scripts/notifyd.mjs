@@ -120,14 +120,33 @@ NotificationsIface.configureMembers({
   },
 });
 
-// Chrome antepone "<origin>\n\n" al body de las web notifications; lo saco
-// para que el wake quede "<remitente>: <mensaje>".
-function cleanBody(body) {
-  return body.replace(/^[a-z0-9.-]+\.[a-z]{2,}(\/[^\s]*)?\n\n?/i, '');
+// Chrome antepone "<origin>\n\n" al body de las web notifications: lo extraigo
+// como identidad del sitio (es lo que importa, no "Google Chrome").
+const SITE_NAMES = {
+  'web.whatsapp.com': 'WhatsApp',
+  'mail.google.com': 'Gmail',
+  'outlook.cloud.microsoft': 'Outlook',
+  'outlook.live.com': 'Outlook',
+  'x.com': 'X',
+  'twitter.com': 'X',
+  'instagram.com': 'Instagram',
+  'www.instagram.com': 'Instagram',
+  'web.telegram.org': 'Telegram',
+  'facebook.com': 'Facebook',
+  'www.facebook.com': 'Facebook',
+  'messenger.com': 'Messenger',
+  'app.swissmedical.com.ar': 'Swiss Medical',
+};
+
+function splitOrigin(body) {
+  const m = body.match(/^([a-z0-9.-]+\.[a-z]{2,})(\/[^\s]*)?\n\n?/i);
+  return m ? { origin: m[1], body: body.slice(m[0].length) } : { origin: null, body };
 }
 
-async function forward(appName, summary, body) {
-  const text = `[${appName}] ${summary}: ${cleanBody(body)}`;
+async function forward(appName, summary, rawBody) {
+  const { origin, body } = splitOrigin(rawBody);
+  const label = (origin && (SITE_NAMES[origin] || origin)) || appName;
+  const text = `[${label}] ${summary}: ${body}`;
   try {
     const res = await fetch(CONNECTOR, {
       method: 'POST',
