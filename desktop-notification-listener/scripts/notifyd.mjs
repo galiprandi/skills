@@ -136,7 +136,7 @@ async function postToConnector(text) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ text, chatId: OPERATOR_CHAT_ID }),
     });
-    log(`POST ${res.status}: ${text.slice(0, 120)}`);
+    log(`POST ${res.status}: ${text.slice(0, 500)}`);
   } catch (e) {
     log(`POST fail: ${e.message}`);
   }
