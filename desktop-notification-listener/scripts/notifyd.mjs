@@ -127,7 +127,7 @@ function cleanBody(body) {
 }
 
 async function forward(appName, summary, body) {
-  const text = `[${appName}] ${summary}: ${cleanBody(body)} — evaluá si hay que responder.`;
+  const text = `[${appName}] ${summary}: ${cleanBody(body)}`;
   try {
     const res = await fetch(CONNECTOR, {
       method: 'POST',
