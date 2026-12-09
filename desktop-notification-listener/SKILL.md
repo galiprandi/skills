@@ -19,10 +19,16 @@ anything speaking the spec) hits it; the daemon POSTs
 `{text, chatId}` to the connector so you wake with the actual content:
 
 ```
-[Google Chrome] María: web.whatsapp.com
-
-che, llegó el pedido — evaluá si hay que responder.
+[web.whatsapp.com] María: che, llegó el pedido
 ```
+
+Label is the site origin when present (Chrome prepends it to the body),
+else the app name — no suffix, no mapping table.
+
+`Notify` also delivers `appIcon` (Chrome dumps the icon — often the
+sender's avatar — to a `file:///tmp/...png` path), `actions`
+(`default`/`settings` buttons), and hints (`desktop-entry`, `urgency`).
+Available if you later want avatars or action buttons in the wake.
 
 ## Initial checklist
 
