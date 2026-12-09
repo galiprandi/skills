@@ -146,6 +146,24 @@ Two consequences:
   hidden, closing the tab entirely (service-worker push only) is the
   last resort — it makes this listener the sole signal.
 
+**Granting notification permission without user gestures**: CDP
+`Browser.setPermission`/`Browser.grantPermissions` return success but
+do not take effect in this setup, and `Notification.requestPermission()`
+from eval is ignored (no user gesture). The durable path is the
+Preferences file — `Default/Preferences` →
+`profile.content_settings.exceptions.notifications` →
+`"https://<origin>,*": {"last_modified": "<µs>", "setting": 1}`. Chrome
+reads it only at startup and overwrites it on exit: always close Chrome
+first, edit, relaunch.
+
+**Restart cleanly, never pkill**: `Browser.close` over the browser-level
+CDP websocket is a graceful shutdown — site sessions (WhatsApp Web,
+Microsoft SSO) survive the relaunch. A SIGKILL mid-write invalidated the
+WhatsApp Web pairing (verified 2026-12-09). Also beware of parallel
+instances: an automation layer can spawn its own Chrome with a temp
+`user-data-dir` (e.g. `/tmp/agent-browser-chrome-*`) — work done there
+(including logins) is ephemeral and invisible to the real profile.
+
 **Muted chats never notify** (verified 2026-12-09, WhatsApp group with
 "notification settings → muted always"): a muted conversation emits no
 native notification at all — any fallback channel (badge count) is the
