@@ -102,8 +102,8 @@ const log = freshLog();
 const posts = (log.match(/POST 200: \d+ mensajes? nuevos:/g) || []).length;
 const postIdx = log.indexOf('POST 200:');
 const postTxt = postIdx >= 0 ? log.slice(postIdx) : '';
-const hasNativeLine = postTxt.includes(`[${HOST_DEDUPE}] ${MARKER}: mensaje nativo`);
-const hasBadgeLine = postTxt.includes('[e2eBadge] 7 mensajes sin leer');
+const hasNativeLine = postTxt.includes(`${HOST_DEDUPE}: ${MARKER}: mensaje nativo`);
+const hasBadgeLine = postTxt.includes(`${HOST_BADGE}: 7 mensajes sin leer`);
 const badgeDropped = !postTxt.includes('e2eDedupe') || postTxt.includes(`[${HOST_DEDUPE}]`);
 
 const problems = [];

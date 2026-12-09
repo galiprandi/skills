@@ -182,7 +182,7 @@ async function flushAll() {
   const lines = [];
   for (const [host, p] of entries) {
     if (p.natives.length) {
-      for (const n of p.natives) lines.push(`• [${host}] ${n.summary}: ${n.text}`);
+      for (const n of p.natives) lines.push(`• ${host}: ${n.summary}: ${n.text}`);
       if (p.badge) log(`badge de ${host} descartado (hay ${p.natives.length} nativas)`);
     } else if (p.badge) {
       const lastNative = lastNativeByOrigin.get(host) || 0;
@@ -190,7 +190,7 @@ async function flushAll() {
         log(`badge de ${host} suprimido (dedupe nativa cruzada)`);
         continue;
       }
-      lines.push(`• [${p.badge.name}] ${p.badge.count} mensaje${p.badge.count > 1 ? 's' : ''} sin leer`);
+      lines.push(`• ${host}: ${p.badge.count} mensaje${p.badge.count > 1 ? 's' : ''} sin leer`);
     }
   }
   if (!lines.length) return;
