@@ -170,33 +170,36 @@ native notification at all — any fallback channel (badge count) is the
 only possible wake for it, and it will always arrive context-free. Check
 mute status in the chat's info panel before suspecting the pipeline.
 
-## Badge hub (optional second channel)
+## Badge hub + global wake window
 
 `notifyd` also listens on `POST http://127.0.0.1:7790/badge` for a
 companion extension/watcher that reports unread-badge counts as JSON
 `{"host": "web.whatsapp.com", "name": "WhatsApp", "count": 3}`. This makes
 notifyd the single decision point for all wake sources:
 
-- **Debounce (30s, trailing edge, per host):** a burst of badge increments
-  collapses into one wake carrying the latest count.
-- **Native dedupe (60s):** if a native notification with the same origin
-  arrived recently, the badge wake is dropped — the native already woke
-  the agent with better info. Known accepted edge: a badge for a *muted*
-  chat landing in the same window as a native from the same site is lost;
-  the agent still sees the unread count when it opens the app.
+- **Global window (30s):** every event — native notifications AND badge
+  counts — accumulates per host, and 30s after the first pending event
+  ONE grouped wake is sent:
+  `N mensajes nuevos:\n• [host] remitente: texto\n• [host] N sin leer`.
+- **Dedupe at flush:** a host's badge line is dropped when the same
+  window already holds natives for it (better info), or when a native
+  for that host went out within the last `BADGE_DEDUPE_MS` (cross-window
+  echo). Known accepted edge: a badge for a *muted* chat landing in the
+  same window as a native from the same site is lost; the unread count
+  remains visible when the app opens.
 - Watcher fallback: the watcher should POST to the hub first and, on
   connection failure, POST straight to the connector — this preserves the
   badge channel when notifyd is down.
 
-Tune via env: `HUB_PORT`, `BADGE_DEBOUNCE_MS`, `BADGE_DEDUPE_MS`.
+Tune via env: `HUB_PORT`, `GLOBAL_FLUSH_MS`, `BADGE_DEDUPE_MS`.
 
 ## Tuning
 
 - `MIN_REPEAT_MS` (15s): dedupe identical content.
-- `CHAT_COOLDOWN_MS` (120s): the first notification of a burst wakes
-  immediately; later texts are buffered and delivered together in one
-  digest wake when the window closes — no message text is lost.
-- `BADGE_DEBOUNCE_MS` (30s), `BADGE_DEDUPE_MS` (60s): badge-hub behavior.
+- `GLOBAL_FLUSH_MS` (30s): the global wake window — all sources batch
+  into one grouped message; first event in a quiet period is delayed up
+  to the window.
+- `BADGE_DEDUPE_MS` (60s): badge suppression window after a native.
 - Edit them in `notifyd.mjs`; restart via killing the node process (the
   supervisor respawns it).
 - **After `skills update`**: updating this skill replaces the scripts dir

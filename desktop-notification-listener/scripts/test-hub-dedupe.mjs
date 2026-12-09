@@ -1,18 +1,17 @@
 #!/usr/bin/env node
-// test-hub-dedupe — validación determinista del hub de badges de notifyd.
+// test-hub-dedupe — validación determinista de la ventana global de notifyd.
 //
-// Escenario:
-//   A) nativa sintética con origin e2e-dedupe.local → luego badge del mismo
-//      host: debe SUPRIMIRSE por dedupe (nativa <60s), sin POST al connector.
-//   B) dos badges de e2e-badge.local (sin nativa): deben colapsar por debounce
-//      30s en UN solo POST con el último count.
+// Escenario (~45s):
+//   A) nativa sintética con origin <mark>-dedupe.local + badge del mismo host
+//      en la misma ventana → el badge se descarta (mejor info nativa) y sale
+//      UNA línea con el texto de la nativa.
+//   B) dos badges de <mark>-badge.local (sin nativa) → colapsan en UNA línea
+//      con el último count.
+//   Todo debe llegar en UN solo POST "N mensajes nuevos:".
 //
 // Uso: node test-hub-dedupe.mjs   (con notifyd vivo en el mismo bus)
 // Env: NOTIFYD_LOG=<path>, HUB_URL=http://127.0.0.1:7790/badge
-// Dura ~50s (hay que esperar el flush del debounce).
-//
-// OJO: los POSTs de control llegan al connector real (wakes de test al
-// operador — se identifican por el prefijo e2e-).
+// OJO: el POST llega al connector real (wake de test — prefijo e2e-).
 
 import { readFileSync, readdirSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -82,13 +81,10 @@ try {
   fail(`sin daemon en el bus: ${e.message}`, 'levantalo: bash start-notifyd.sh');
 }
 
-// A) nativa → badge del mismo host debe suprimirse
 await iface.Notify('e2e', 0, '', MARKER, `${HOST_DEDUPE}\n\nmensaje nativo`, [], {}, 5000);
 await sleep(1500);
-const s1 = await postBadge(HOST_DEDUPE, 'e2eDedupe', 4);
-if (s1 !== 202) fail(`hub respondió ${s1}`, '¿corre notifyd con hub en :7790?');
-
-// B) dos badges de otro host → un solo flush con count final
+if ((await postBadge(HOST_DEDUPE, 'e2eDedupe', 4)) !== 202)
+  fail('hub no respondió 202', '¿corre notifyd con hub en :7790?');
 await postBadge(HOST_BADGE, 'e2eBadge', 3);
 await sleep(2500);
 await postBadge(HOST_BADGE, 'e2eBadge', 7);
@@ -97,18 +93,18 @@ console.log(`escenario enviado (${MARKER}); esperando flush ~${WAIT_MS / 1000}s�
 await sleep(WAIT_MS);
 
 const log = freshLog();
-const suppressed = log.includes(`BADGE suppressed (dedupe nativa): ${HOST_DEDUPE}`);
-const dedupePost = log.includes(`POST 200: [e2eDedupe]`);
-const badgePosts = (log.match(new RegExp(`POST 200: \\[e2eBadge\\]`, 'g')) || []).length;
-const badgeCount7 = log.includes('POST 200: [e2eBadge] 7 mensajes');
-const badgeCount3 = log.includes('POST 200: [e2eBadge] 3 mensajes');
+const posts = (log.match(/POST 200: \d+ mensajes? nuevos:/g) || []).length;
+const postTxt = (log.match(/POST 200: .*/g) || []).join('\n');
+const hasNativeLine = postTxt.includes(`[${HOST_DEDUPE}] ${MARKER}: mensaje nativo`);
+const hasBadgeLine = postTxt.includes('[e2eBadge] 7 mensajes sin leer');
+const badgeDropped = !postTxt.includes('e2eDedupe') || postTxt.includes(`[${HOST_DEDUPE}]`);
 
 const problems = [];
-if (!suppressed) problems.push('badge del host con nativa NO se suprimió');
-if (dedupePost) problems.push('el badge suprimido llegó al connector');
-if (badgePosts !== 1) problems.push(`esperaba 1 POST de ${HOST_BADGE}, hubo ${badgePosts}`);
-if (!badgeCount7 || badgeCount3) problems.push('el flush no llevó el último count');
+if (posts !== 1) problems.push(`esperaba 1 POST agrupado, hubo ${posts}`);
+if (!hasNativeLine) problems.push('falta la línea nativa con texto');
+if (!hasBadgeLine) problems.push('falta la línea de badge con count=7');
+if (!badgeDropped) problems.push('el badge deduped apareció como línea aparte');
 
-if (problems.length) fail(problems.join('; '), `mirá ${LOG} — líneas BADGE/POST desde el marker`);
-console.log(`PASS: dedupe (badge suprimido por nativa) + debounce (2 badges → 1 POST, count=7)`);
+if (problems.length) fail(problems.join('; '), `mirá ${LOG} — líneas PENDING/POST desde el marker`);
+console.log(`PASS: un solo POST agrupado (nativa con texto + badge con último count; badge deduped descartado)`);
 process.exit(0);

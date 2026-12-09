@@ -15,17 +15,16 @@ const CONNECTOR = process.env.CONNECTOR_URL || 'http://127.0.0.1:7780/prompt';
 const OPERATOR_CHAT_ID = Number(process.env.OPERATOR_CHAT_ID || 951169665);
 const LOG = join(DIR, 'notifyd.log');
 const MIN_REPEAT_MS = 15000;
-// Cooldown por chat (app+summary): una ráfaga de mensajes = un solo wake;
-// el agente abre la app y ve todo lo pendiente. Misma lógica que el
-// anti-spam de 120s del hook de badges.
-const CHAT_COOLDOWN_MS = 120000;
-// Hub de badges (Germán 2026-12-09): la extensión de Chrome deja de POSTear
-// al connector y manda los contadores acá. notifyd debouncea (30s por sitio)
-// y deduplica contra nativas del mismo origen (60s): si la nativa ya despertó
-// al agente con remitente+texto, el wake genérico sobra.
+// Hub + ventana global (Germán 2026-12-09): la extensión de badges manda
+// contadores acá, las nativas entran por dbus, y TODO se acumula en un
+// solo wake agrupado que sale GLOBAL_FLUSH_MS después del primer evento:
+//   "N mensajes nuevos:\n• [host] remitente: texto\n• [host] N sin leer"
+// Dedupe: en el flush, un badge se descarta si el host ya tiene nativas
+// (mejor info) o si una nativa de ese host salió en los últimos
+// BADGE_DEDUPE_MS (ventana anterior).
 const HUB_PORT = Number(process.env.HUB_PORT || 7790);
-const BADGE_DEBOUNCE_MS = Number(process.env.BADGE_DEBOUNCE_MS || 30000);
 const BADGE_DEDUPE_MS = Number(process.env.BADGE_DEDUPE_MS || 60000);
+const GLOBAL_FLUSH_MS = Number(process.env.GLOBAL_FLUSH_MS || 30000);
 
 function log(line) {
   try { appendFileSync(LOG, `[${new Date().toISOString()}] ${line}\n`); } catch {}
@@ -76,13 +75,9 @@ function isIgnored(appName, summary, body) {
 
 let nextId = 1;
 const lastSeen = new Map(); // dedupe summary+body -> ts
-const lastChatNotify = new Map(); // appName|summary -> ts
 const lastNativeByOrigin = new Map(); // origin -> ts (dedupe contra badges)
-const badgeQueues = new Map(); // host -> {name, count, timer}
-const pendingByChat = new Map(); // appName|summary -> {appName, summary, texts, timer}
-// Digest (Germán 2026-12-09): durante el cooldown los textos no se pierden —
-// se acumulan y se envían juntos en un wake al cerrar la ventana, así el
-// agente recibe el contexto completo de la ráfaga sin wakes extra.
+const pendingWake = new Map(); // host -> {natives: [{summary, text}], badge: {name, count}}
+let flushTimer = null;
 
 class NotificationsIface extends Interface {
   Notify(appName, replacesId, appIcon, summary, body, actions, hints, timeout) {
@@ -96,17 +91,9 @@ class NotificationsIface extends Interface {
     } else {
       const key = `${appName}|${summary}|${body}`;
       const prev = lastSeen.get(key) || 0;
-      const chatKey = `${appName}|${summary}`;
-      const chatPrev = lastChatNotify.get(chatKey) || 0;
       if (Date.now() - prev > MIN_REPEAT_MS) {
         lastSeen.set(key, Date.now());
-        if (Date.now() - chatPrev > CHAT_COOLDOWN_MS) {
-          lastChatNotify.set(chatKey, Date.now());
-          forward(appName, summary, body);
-        } else {
-          log(`SUPPRESSED cooldown: ${summary}`);
-          bufferSuppressed(chatKey, appName, summary, body);
-        }
+        recordNative(appName, summary, body);
       }
     }
     if (replacesId) return replacesId;
@@ -155,66 +142,60 @@ async function postToConnector(text) {
   }
 }
 
-async function forward(appName, summary, rawBody) {
+// --- ventana global de wake ---------------------------------------------------
+// Todo evento (nativa o badge) se acumula por host; 30s después del primer
+// pendiente sale UN mensaje agrupado. En el flush: si el host tiene nativas,
+// el badge se descarta (la nativa ya trae remitente+texto); si solo hay badge,
+// sale la línea de contador. Edge aceptado (de antes): badge de chat muteado
+// en la misma ventana que una nativa del mismo sitio se pierde.
+
+function recordNative(appName, summary, rawBody) {
   const { origin, body } = splitOrigin(rawBody);
+  const host = origin || appName;
+  const p = pendingWake.get(host) || { natives: [], badge: null };
+  p.natives.push({ summary, text: body });
+  pendingWake.set(host, p);
   if (origin) lastNativeByOrigin.set(origin, Date.now());
-  await postToConnector(`[${origin || appName}] ${summary}: ${body}`);
+  log(`PENDING nativa ${host} | ${summary}`);
+  scheduleFlush();
 }
 
-function bufferSuppressed(chatKey, appName, summary, body) {
-  const p = pendingByChat.get(chatKey) || { appName, summary, texts: [], timer: null };
-  p.texts.push(body);
-  if (!p.timer) {
-    const remaining = CHAT_COOLDOWN_MS - (Date.now() - (lastChatNotify.get(chatKey) || 0));
-    p.timer = setTimeout(() => flushPending(chatKey), Math.max(5000, remaining));
+function recordBadge(host, name, count) {
+  const p = pendingWake.get(host) || { natives: [], badge: null };
+  p.badge = { name, count };
+  pendingWake.set(host, p);
+  log(`PENDING badge ${host} count=${count}`);
+  scheduleFlush();
+}
+
+function scheduleFlush() {
+  if (!flushTimer) {
+    flushTimer = setTimeout(flushAll, GLOBAL_FLUSH_MS);
+    log(`flush en ${GLOBAL_FLUSH_MS / 1000}s`);
   }
-  pendingByChat.set(chatKey, p);
 }
 
-async function flushPending(chatKey) {
-  const p = pendingByChat.get(chatKey);
-  pendingByChat.delete(chatKey);
-  if (!p || !p.texts.length) return;
-  const { origin } = splitOrigin(p.texts[p.texts.length - 1]);
-  const texts = p.texts.map((t) => splitOrigin(t).body);
-  const label = origin || p.appName;
-  if (origin) lastNativeByOrigin.set(origin, Date.now());
-  log(`DIGEST ${chatKey}: ${texts.length} mensajes acumulados`);
-  await postToConnector(`[${label}] ${p.summary}: ${texts.join(' / ')}`);
-}
-
-// --- hub de badges -----------------------------------------------------------
-// La extensión manda {host, name, count}. Debounce trailing-edge por sitio:
-// cada evento resetea el timer y el count más reciente gana. Al hacer flush,
-// si una nativa del mismo origin llegó en los últimos BADGE_DEDUPE_MS, el wake
-// se descarta — la nativa ya lo despertó con mejor info.
-// Edge conocido y aceptado: un badge de chat MUTEADO que cae en la misma
-// ventana que una nativa del mismo sitio se pierde; al abrir la app el agente
-// igual ve el contador.
-
-function queueBadge(host, name, count) {
-  if (!host || !count || count <= 0) return;
-  const q = badgeQueues.get(host) || { name, count: 0, timer: null };
-  q.name = name;
-  q.count = count;
-  if (q.timer) clearTimeout(q.timer);
-  q.timer = setTimeout(() => flushBadge(host), BADGE_DEBOUNCE_MS);
-  badgeQueues.set(host, q);
-  log(`BADGE queued ${host} count=${count} (flush en ${BADGE_DEBOUNCE_MS / 1000}s)`);
-}
-
-async function flushBadge(host) {
-  const q = badgeQueues.get(host);
-  badgeQueues.delete(host);
-  if (!q) return;
-  const lastNative = lastNativeByOrigin.get(host) || 0;
-  if (Date.now() - lastNative < BADGE_DEDUPE_MS) {
-    log(`BADGE suppressed (dedupe nativa): ${host} count=${q.count}`);
-    return;
+async function flushAll() {
+  flushTimer = null;
+  const entries = [...pendingWake.entries()];
+  pendingWake.clear();
+  const lines = [];
+  for (const [host, p] of entries) {
+    if (p.natives.length) {
+      for (const n of p.natives) lines.push(`• [${host}] ${n.summary}: ${n.text}`);
+      if (p.badge) log(`badge de ${host} descartado (hay ${p.natives.length} nativas)`);
+    } else if (p.badge) {
+      const lastNative = lastNativeByOrigin.get(host) || 0;
+      if (Date.now() - lastNative < BADGE_DEDUPE_MS) {
+        log(`badge de ${host} suprimido (dedupe nativa cruzada)`);
+        continue;
+      }
+      lines.push(`• [${p.badge.name}] ${p.badge.count} mensaje${p.badge.count > 1 ? 's' : ''} sin leer`);
+    }
   }
-  await postToConnector(
-    `[${q.name}] ${q.count} mensaje${q.count > 1 ? 's' : ''} sin leer. Abrí ${q.name} y evaluá si hay que responder.`
-  );
+  if (!lines.length) return;
+  const text = `${lines.length} mensaje${lines.length > 1 ? 's' : ''} nuevos:\n${lines.join('\n')}`;
+  await postToConnector(text);
 }
 
 const hub = http.createServer((req, res) => {
@@ -227,7 +208,7 @@ const hub = http.createServer((req, res) => {
   req.on('end', () => {
     try {
       const { host, name, count } = JSON.parse(data);
-      queueBadge(String(host || ''), String(name || host || ''), Number(count));
+      recordBadge(String(host || ''), String(name || host || ''), Number(count));
       res.writeHead(202).end('queued');
     } catch {
       res.writeHead(400).end('bad json');
