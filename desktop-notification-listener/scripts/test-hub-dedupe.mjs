@@ -53,10 +53,16 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const startTs = Date.now();
 const freshLog = () => {
   try {
-    return readFileSync(LOG, 'utf8').split('\n').filter((l) => {
-      const m = l.match(/^\[(\S+)\]/);
-      return m && Date.parse(m[1]) >= startTs - 2000;
-    }).join('\n');
+    const lines = readFileSync(LOG, 'utf8').split('\n');
+    // Las líneas continuación (bullets del POST) no tienen timestamp:
+    // hay que cortar por POSICIÓN desde la primera línea fresca, no filtrar.
+    let i = lines.length;
+    while (i > 0) {
+      const m = lines[i - 1].match(/^\[(\S+)\]/);
+      if (m && Date.parse(m[1]) < startTs - 2000) break;
+      i--;
+    }
+    return lines.slice(i).join('\n');
   } catch { return ''; }
 };
 
@@ -94,7 +100,8 @@ await sleep(WAIT_MS);
 
 const log = freshLog();
 const posts = (log.match(/POST 200: \d+ mensajes? nuevos:/g) || []).length;
-const postTxt = (log.match(/POST 200: .*/g) || []).join('\n');
+const postIdx = log.indexOf('POST 200:');
+const postTxt = postIdx >= 0 ? log.slice(postIdx) : '';
 const hasNativeLine = postTxt.includes(`[${HOST_DEDUPE}] ${MARKER}: mensaje nativo`);
 const hasBadgeLine = postTxt.includes('[e2eBadge] 7 mensajes sin leer');
 const badgeDropped = !postTxt.includes('e2eDedupe') || postTxt.includes(`[${HOST_DEDUPE}]`);
