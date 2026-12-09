@@ -36,9 +36,10 @@ che, llegó el pedido — evaluá si hay que responder.
 3. **Chrome is launched through a wrapper you control** — required for env
    injection (see gotchas). With agent-browser:
    `AGENT_BROWSER_EXECUTABLE_PATH=<skill>/scripts/bin/chrome`.
-4. **Site has notification permission** — in the profile:
-   `Preferences → profile.content_settings.exceptions.notifications`
-   `["https://<site>,*"] = {"setting": 1}` (1 = allow).
+4. **Site has notification permission AND its in-site notification
+   setting is on** — the browser permission alone is not enough: Gmail,
+   Outlook and friends default to in-app toasts. Per-site steps +
+   end-to-end verification checklist: `references/activation.md`.
 5. **Chrome `background_mode.enabled = true`** in `<profile>/Local State`
    if you want notifications with all tabs closed (service worker + push).
 
