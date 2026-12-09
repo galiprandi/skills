@@ -159,6 +159,12 @@ mute status in the chat's info panel before suspecting the pipeline.
   one wake; you open the app and see everything.
 - Edit them in `notifyd.mjs`; restart via killing the node process (the
   supervisor respawns it).
+- **After `skills update`**: updating this skill replaces the scripts dir
+  while the daemon is running — the old process keeps appending to a
+  deleted inode and `notifyd.log` "disappears". Kill the node PID after
+  every update; the supervisor respawns it against the new files. Any
+  notification arriving in the restart window is lost (the bus is
+  fire-and-forget).
 
 ## Files
 
