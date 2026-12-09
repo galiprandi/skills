@@ -152,11 +152,32 @@ native notification at all — any fallback channel (badge count) is the
 only possible wake for it, and it will always arrive context-free. Check
 mute status in the chat's info panel before suspecting the pipeline.
 
+## Badge hub (optional second channel)
+
+`notifyd` also listens on `POST http://127.0.0.1:7790/badge` for a
+companion extension/watcher that reports unread-badge counts as JSON
+`{"host": "web.whatsapp.com", "name": "WhatsApp", "count": 3}`. This makes
+notifyd the single decision point for all wake sources:
+
+- **Debounce (30s, trailing edge, per host):** a burst of badge increments
+  collapses into one wake carrying the latest count.
+- **Native dedupe (60s):** if a native notification with the same origin
+  arrived recently, the badge wake is dropped — the native already woke
+  the agent with better info. Known accepted edge: a badge for a *muted*
+  chat landing in the same window as a native from the same site is lost;
+  the agent still sees the unread count when it opens the app.
+- Watcher fallback: the watcher should POST to the hub first and, on
+  connection failure, POST straight to the connector — this preserves the
+  badge channel when notifyd is down.
+
+Tune via env: `HUB_PORT`, `BADGE_DEBOUNCE_MS`, `BADGE_DEDUPE_MS`.
+
 ## Tuning
 
 - `MIN_REPEAT_MS` (15s): dedupe identical content.
 - `CHAT_COOLDOWN_MS` (120s): one wake per chat per window — a burst is
   one wake; you open the app and see everything.
+- `BADGE_DEBOUNCE_MS` (30s), `BADGE_DEDUPE_MS` (60s): badge-hub behavior.
 - Edit them in `notifyd.mjs`; restart via killing the node process (the
   supervisor respawns it).
 - **After `skills update`**: updating this skill replaces the scripts dir

@@ -7,6 +7,7 @@ import { readFileSync, appendFileSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { homedir } from 'node:os';
 import { fileURLToPath } from 'node:url';
+import http from 'node:http';
 import dbus from 'dbus-next';
 
 const DIR = dirname(fileURLToPath(import.meta.url));
@@ -18,6 +19,13 @@ const MIN_REPEAT_MS = 15000;
 // el agente abre la app y ve todo lo pendiente. Misma lógica que el
 // anti-spam de 120s del hook de badges.
 const CHAT_COOLDOWN_MS = 120000;
+// Hub de badges (Germán 2026-12-09): la extensión de Chrome deja de POSTear
+// al connector y manda los contadores acá. notifyd debouncea (30s por sitio)
+// y deduplica contra nativas del mismo origen (60s): si la nativa ya despertó
+// al agente con remitente+texto, el wake genérico sobra.
+const HUB_PORT = Number(process.env.HUB_PORT || 7790);
+const BADGE_DEBOUNCE_MS = Number(process.env.BADGE_DEBOUNCE_MS || 30000);
+const BADGE_DEDUPE_MS = Number(process.env.BADGE_DEDUPE_MS || 60000);
 
 function log(line) {
   try { appendFileSync(LOG, `[${new Date().toISOString()}] ${line}\n`); } catch {}
@@ -69,6 +77,8 @@ function isIgnored(appName, summary, body) {
 let nextId = 1;
 const lastSeen = new Map(); // dedupe summary+body -> ts
 const lastChatNotify = new Map(); // appName|summary -> ts
+const lastNativeByOrigin = new Map(); // origin -> ts (dedupe contra badges)
+const badgeQueues = new Map(); // host -> {name, count, timer}
 
 class NotificationsIface extends Interface {
   Notify(appName, replacesId, appIcon, summary, body, actions, hints, timeout) {
@@ -127,9 +137,7 @@ function splitOrigin(body) {
   return m ? { origin: m[1], body: body.slice(m[0].length) } : { origin: null, body };
 }
 
-async function forward(appName, summary, rawBody) {
-  const { origin, body } = splitOrigin(rawBody);
-  const text = `[${origin || appName}] ${summary}: ${body}`;
+async function postToConnector(text) {
   try {
     const res = await fetch(CONNECTOR, {
       method: 'POST',
@@ -141,6 +149,66 @@ async function forward(appName, summary, rawBody) {
     log(`POST fail: ${e.message}`);
   }
 }
+
+async function forward(appName, summary, rawBody) {
+  const { origin, body } = splitOrigin(rawBody);
+  if (origin) lastNativeByOrigin.set(origin, Date.now());
+  await postToConnector(`[${origin || appName}] ${summary}: ${body}`);
+}
+
+// --- hub de badges -----------------------------------------------------------
+// La extensión manda {host, name, count}. Debounce trailing-edge por sitio:
+// cada evento resetea el timer y el count más reciente gana. Al hacer flush,
+// si una nativa del mismo origin llegó en los últimos BADGE_DEDUPE_MS, el wake
+// se descarta — la nativa ya lo despertó con mejor info.
+// Edge conocido y aceptado: un badge de chat MUTEADO que cae en la misma
+// ventana que una nativa del mismo sitio se pierde; al abrir la app el agente
+// igual ve el contador.
+
+function queueBadge(host, name, count) {
+  if (!host || !count || count <= 0) return;
+  const q = badgeQueues.get(host) || { name, count: 0, timer: null };
+  q.name = name;
+  q.count = count;
+  if (q.timer) clearTimeout(q.timer);
+  q.timer = setTimeout(() => flushBadge(host), BADGE_DEBOUNCE_MS);
+  badgeQueues.set(host, q);
+  log(`BADGE queued ${host} count=${count} (flush en ${BADGE_DEBOUNCE_MS / 1000}s)`);
+}
+
+async function flushBadge(host) {
+  const q = badgeQueues.get(host);
+  badgeQueues.delete(host);
+  if (!q) return;
+  const lastNative = lastNativeByOrigin.get(host) || 0;
+  if (Date.now() - lastNative < BADGE_DEDUPE_MS) {
+    log(`BADGE suppressed (dedupe nativa): ${host} count=${q.count}`);
+    return;
+  }
+  await postToConnector(
+    `[${q.name}] ${q.count} mensaje${q.count > 1 ? 's' : ''} sin leer. Abrí ${q.name} y evaluá si hay que responder.`
+  );
+}
+
+const hub = http.createServer((req, res) => {
+  if (req.method !== 'POST' || req.url !== '/badge') {
+    res.writeHead(404).end();
+    return;
+  }
+  let data = '';
+  req.on('data', (c) => (data += c));
+  req.on('end', () => {
+    try {
+      const { host, name, count } = JSON.parse(data);
+      queueBadge(String(host || ''), String(name || host || ''), Number(count));
+      res.writeHead(202).end('queued');
+    } catch {
+      res.writeHead(400).end('bad json');
+    }
+  });
+});
+hub.listen(HUB_PORT, '127.0.0.1', () => log(`hub up :${HUB_PORT}/badge`));
+hub.on('error', (e) => log(`hub error: ${e.message} — sigo solo con nativas`));
 
 const addr = resolveBusAddress();
 if (!addr) { log('no bus address'); process.exit(1); }
