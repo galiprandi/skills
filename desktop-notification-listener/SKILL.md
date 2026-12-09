@@ -1,0 +1,122 @@
+---
+name: desktop-notification-listener
+description: Wake the agent on new incoming messages and OS notifications with sender + text. Use when the user wants to be alerted about or respond automatically to new WhatsApp, X/Twitter, Instagram, Gmail, Telegram Web or any site/desktop notifications — including reacting in real time, with browser tabs closed (service workers + Chrome background mode). Implements org.freedesktop.Notifications on the session D-Bus and POSTs each notification to the agent's wake channel. For the standard bot pod environment (Xvnc + openbox minimal desktop, agent-browser Chrome, acp-connector on :7780).
+---
+
+# Desktop Notification Listener — wake with sender + text
+
+> **Scope:** these instructions are for the standard bot pod environment
+> (Xvnc + openbox minimal desktop with no notification daemon, Chrome
+> launched via agent-browser, acp-connector HTTP on `127.0.0.1:7780`).
+> Other environments exist but these scripts and steps were only verified
+> here — elsewhere expect to need adaptations.
+
+## What it does
+
+A small daemon owns `org.freedesktop.Notifications` on the session bus.
+Any app that emits a desktop notification (Chrome, libnotify clients,
+anything speaking the spec) hits it; the daemon POSTs
+`{text, chatId}` to the connector so you wake with the actual content:
+
+```
+[Google Chrome] María: web.whatsapp.com
+
+che, llegó el pedido — evaluá si hay que responder.
+```
+
+## Initial checklist
+
+1. **Session D-Bus exists or is creatable** — `dbus-launch` available.
+   Canonical bus = the autolaunch one (`~/.dbus/session-bus/<machine>-<display>`
+   and X property `_DBUS_SESSION_BUS_ADDRESS`). Other buses can coexist;
+   notifyd and Chrome must end up on the autolaunch one.
+2. **No other notification daemon** owns `org.freedesktop.Notifications`
+   (on a real desktop GNOME/KDE already owns it — this skill replaces or
+   complements that role; in pod environments nobody owns it).
+3. **Chrome is launched through a wrapper you control** — required for env
+   injection (see gotchas). With agent-browser:
+   `AGENT_BROWSER_EXECUTABLE_PATH=<skill>/scripts/bin/chrome`.
+4. **Site has notification permission** — in the profile:
+   `Preferences → profile.content_settings.exceptions.notifications`
+   `["https://<site>,*"] = {"setting": 1}` (1 = allow).
+5. **Chrome `background_mode.enabled = true`** in `<profile>/Local State`
+   if you want notifications with all tabs closed (service worker + push).
+
+## Install (happy path, verified)
+
+```bash
+# 1. Copy scripts somewhere stable, e.g. ~/notifyd/
+mkdir -p ~/notifyd && cp -r scripts/* ~/notifyd/ && chmod +x ~/notifyd/start-notifyd.sh ~/notifyd/bin/chrome
+
+# 2. Dependency
+cd ~/notifyd && npm install dbus-next
+
+# 3. Config (optional) — defaults shown
+export CONNECTOR_URL=http://127.0.0.1:7780/prompt   # your wake endpoint
+export OPERATOR_CHAT_ID=<chat id>                  # where replies go
+
+# 4. Start daemon (idempotent, supervised — retries if the bus dies)
+bash ~/notifyd/start-notifyd.sh
+
+# 5. Autostart at boot — add to your desktop/entrypoint script:
+bash "$HOME/notifyd/start-notifyd.sh" &
+
+# 6. Launch Chrome through the wrapper (see gotchas):
+AGENT_BROWSER_EXECUTABLE_PATH=$HOME/notifyd/bin/chrome ...
+```
+
+## Verify
+
+```bash
+# in any page with notification permission granted:
+node browser.js eval "new Notification('test', {body:'hola'}); 'ok'"
+tail ~/notifyd/notifyd.log   # expect: NOTIFY ... + POST 200
+```
+
+`notifyd.log` is the ground truth: `daemon up`, `NOTIFY`, `POST`,
+`IGNORED`, `SUPPRESSED` per event.
+
+## Listen/ignore on demand
+
+`filters.json` next to the daemon, re-read per notification (no restart):
+
+```json
+{ "ignore": [ {"summary": "PICKLEBALL"}, {"body": "calendar.google.com"} ],
+  "only": [] }
+```
+
+- Rule fields `app` / `summary` / `body`, substring, case-insensitive;
+  all present fields must match. `summary` = title (chat/contact name for
+  messaging sites). Chrome prepends the origin to `body`
+  (`web.whatsapp.com\n\n<text>`), so per-site rules match on body.
+- `only` empty = listen to everything; non-empty = allowlist.
+
+## The two gotchas (why the wrapper exists)
+
+- **`XDG_CURRENT_DESKTOP`**: under an unknown DE (openbox, no var) Chrome
+  uses its internal toast UI and never touches D-Bus — notifications are
+  accepted and silently dropped. The wrapper exports `GNOME` so Chrome
+  picks the freedesktop backend.
+- **`DBUS_SESSION_BUS_ADDRESS`**: Chrome's bundled D-Bus client does NOT
+  autolaunch — without the env var it can't find the session bus at all.
+  The wrapper resolves it via `dbus-launch --autolaunch`, which also
+  guarantees the bus is alive and registered for every other client.
+
+Both failures are invisible: `showNotification()` resolves fine and
+nothing reaches the bus. If notifications stop arriving, check
+`notifyd.log` first, then confirm Chrome runs through the wrapper.
+
+## Tuning
+
+- `MIN_REPEAT_MS` (15s): dedupe identical content.
+- `CHAT_COOLDOWN_MS` (120s): one wake per chat per window — a burst is
+  one wake; you open the app and see everything.
+- Edit them in `notifyd.mjs`; restart via killing the node process (the
+  supervisor respawns it).
+
+## Files
+
+- `scripts/notifyd.mjs` — the D-Bus daemon (needs `dbus-next`)
+- `scripts/start-notifyd.sh` — idempotent supervised launcher
+- `scripts/bin/chrome` — Chrome wrapper with env injection
+- `scripts/filters.json` — seed filter file (empty = listen all)

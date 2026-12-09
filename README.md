@@ -61,6 +61,7 @@ Avoid installing every skill blindly: some are environment-specific and require 
 - **Agent self-maintenance:** `self-reflex`, `self-reflection`, `context-organizer`
 - **Writing and domain knowledge:** `like-me`, `litellm-sources`, `react-tools`
 - **Human-in-the-loop machine access:** `remote-desktop`
+- **Reactive wake on OS notifications (bot pods):** `desktop-notification-listener`
 
 ## Skills inventory
 
@@ -73,6 +74,7 @@ Avoid installing every skill blindly: some are environment-specific and require 
 | `self-reflex` | Self-learning loop: capturing successful procedures and procedural corrections as verified skills, preferring edits over new files | Existing agent workflow worth preserving | Meta/agent maintenance |
 | `browser-automation` | Automating authenticated web apps in a real browser | Node.js, Chrome, `agent-browser` | General |
 | `context-organizer` | Maintaining repository context files and behavior documentation | Repository with docs/tests | Opinionated/general |
+| `desktop-notification-listener` | Waking the agent on OS notifications with sender + text (Chrome, libnotify, any D-Bus notifier) — works even with site tabs closed via service workers | Session D-Bus, Node.js, a Chrome launcher you control, acp-connector | Environment-specific |
 | `google-workspace-cli` | Reading and writing Gmail, Calendar, People, Tasks, Drive, Docs, Sheets and Slides from the shell with the official Google Workspace CLI; includes project, API, OAuth client, and login setup | `gwscli`, `gcloud`, a browser for the required Google web consent steps | General, Google suite users |
 | `like-me` | Writing in Germán's public voice across professional messages, LinkedIn posts, long-form content, casual chats, PR comments, and concise agent replies | No external service | Personal voice/public-safe |
 | `litellm-sources` | Answering LiteLLM questions only from current official sources | Network access to LiteLLM sources | Specialized |
