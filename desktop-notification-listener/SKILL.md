@@ -74,10 +74,21 @@ AGENT_BROWSER_EXECUTABLE_PATH=$HOME/notifyd/bin/chrome ...
 
 ## Verify
 
+Deterministic first — no Chrome or tabs needed; emits a synthetic `Notify`
+on the bus and checks the log for `NOTIFY` + `POST 200`. Diagnoses each
+failure mode in order (no bus → daemon down → filtered/suppressed →
+connector down):
+
+```bash
+node scripts/test-e2e.mjs        # PASS/FAIL with a hint per failure
+```
+
+Then the Chrome leg (the least stable part):
+
 ```bash
 # in any page with notification permission granted:
 node browser.js eval "new Notification('test', {body:'hola'}); 'ok'"
-tail ~/notifyd/notifyd.log   # expect: NOTIFY ... + POST 200
+tail scripts/notifyd.log        # expect: NOTIFY ... + POST 200
 ```
 
 `notifyd.log` is the ground truth: `daemon up`, `NOTIFY`, `POST`,
