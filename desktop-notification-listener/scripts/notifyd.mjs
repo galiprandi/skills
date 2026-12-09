@@ -120,8 +120,14 @@ NotificationsIface.configureMembers({
   },
 });
 
+// Chrome antepone "<origin>\n\n" al body de las web notifications; lo saco
+// para que el wake quede "<remitente>: <mensaje>".
+function cleanBody(body) {
+  return body.replace(/^[a-z0-9.-]+\.[a-z]{2,}(\/[^\s]*)?\n\n?/i, '');
+}
+
 async function forward(appName, summary, body) {
-  const text = `[${appName}] ${summary}: ${body} — evaluá si hay que responder.`;
+  const text = `[${appName}] ${summary}: ${cleanBody(body)} — evaluá si hay que responder.`;
   try {
     const res = await fetch(CONNECTOR, {
       method: 'POST',
