@@ -124,6 +124,28 @@ Both failures are invisible: `showNotification()` resolves fine and
 nothing reaches the bus. If notifications stop arriving, check
 `notifyd.log` first, then confirm Chrome runs through the wrapper.
 
+## Site behavior: the active tab suppresses notifications
+
+Sites like WhatsApp Web skip `showNotification()` while their tab is the
+active one (`document.visibilityState === 'visible'`). Messages arriving
+while the agent works inside that tab never reach D-Bus — verified
+2026-12-09: WhatsApp's own test notification reached notifyd, real
+messages did not.
+
+Two consequences:
+
+- **agent-browser activates any tab it touches** — `eval` included. You
+  cannot probe a tab's natural visibilityState without contaminating it;
+  checking makes it visible.
+- **Park focus when done**: finish work in the site tab, then activate a
+  throwaway tab so the site goes hidden and native notifications flow.
+  Keep a permanent `about:blank` "parking" tab for this
+  (`tab-new about:blank --name parking`, then `exec tab <id>`). Do not
+  close the site tab if another channel (e.g. a badge/title listener)
+  depends on it staying open. If pushes still don't arrive with the site
+  hidden, closing the tab entirely (service-worker push only) is the
+  last resort — it makes this listener the sole signal.
+
 ## Tuning
 
 - `MIN_REPEAT_MS` (15s): dedupe identical content.
