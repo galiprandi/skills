@@ -146,6 +146,12 @@ Two consequences:
   hidden, closing the tab entirely (service-worker push only) is the
   last resort — it makes this listener the sole signal.
 
+**Muted chats never notify** (verified 2026-12-09, WhatsApp group with
+"notification settings → muted always"): a muted conversation emits no
+native notification at all — any fallback channel (badge count) is the
+only possible wake for it, and it will always arrive context-free. Check
+mute status in the chat's info panel before suspecting the pipeline.
+
 ## Tuning
 
 - `MIN_REPEAT_MS` (15s): dedupe identical content.
