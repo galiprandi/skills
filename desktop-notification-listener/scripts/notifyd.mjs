@@ -79,6 +79,10 @@ const lastSeen = new Map(); // dedupe summary+body -> ts
 const lastChatNotify = new Map(); // appName|summary -> ts
 const lastNativeByOrigin = new Map(); // origin -> ts (dedupe contra badges)
 const badgeQueues = new Map(); // host -> {name, count, timer}
+const pendingByChat = new Map(); // appName|summary -> {appName, summary, texts, timer}
+// Digest (Germán 2026-12-09): durante el cooldown los textos no se pierden —
+// se acumulan y se envían juntos en un wake al cerrar la ventana, así el
+// agente recibe el contexto completo de la ráfaga sin wakes extra.
 
 class NotificationsIface extends Interface {
   Notify(appName, replacesId, appIcon, summary, body, actions, hints, timeout) {
@@ -101,6 +105,7 @@ class NotificationsIface extends Interface {
           forward(appName, summary, body);
         } else {
           log(`SUPPRESSED cooldown: ${summary}`);
+          bufferSuppressed(chatKey, appName, summary, body);
         }
       }
     }
@@ -154,6 +159,28 @@ async function forward(appName, summary, rawBody) {
   const { origin, body } = splitOrigin(rawBody);
   if (origin) lastNativeByOrigin.set(origin, Date.now());
   await postToConnector(`[${origin || appName}] ${summary}: ${body}`);
+}
+
+function bufferSuppressed(chatKey, appName, summary, body) {
+  const p = pendingByChat.get(chatKey) || { appName, summary, texts: [], timer: null };
+  p.texts.push(body);
+  if (!p.timer) {
+    const remaining = CHAT_COOLDOWN_MS - (Date.now() - (lastChatNotify.get(chatKey) || 0));
+    p.timer = setTimeout(() => flushPending(chatKey), Math.max(5000, remaining));
+  }
+  pendingByChat.set(chatKey, p);
+}
+
+async function flushPending(chatKey) {
+  const p = pendingByChat.get(chatKey);
+  pendingByChat.delete(chatKey);
+  if (!p || !p.texts.length) return;
+  const { origin } = splitOrigin(p.texts[p.texts.length - 1]);
+  const texts = p.texts.map((t) => splitOrigin(t).body);
+  const label = origin || p.appName;
+  if (origin) lastNativeByOrigin.set(origin, Date.now());
+  log(`DIGEST ${chatKey}: ${texts.length} mensajes acumulados`);
+  await postToConnector(`[${label}] ${p.summary}: ${texts.join(' / ')}`);
 }
 
 // --- hub de badges -----------------------------------------------------------

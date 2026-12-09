@@ -175,8 +175,9 @@ Tune via env: `HUB_PORT`, `BADGE_DEBOUNCE_MS`, `BADGE_DEDUPE_MS`.
 ## Tuning
 
 - `MIN_REPEAT_MS` (15s): dedupe identical content.
-- `CHAT_COOLDOWN_MS` (120s): one wake per chat per window — a burst is
-  one wake; you open the app and see everything.
+- `CHAT_COOLDOWN_MS` (120s): the first notification of a burst wakes
+  immediately; later texts are buffered and delivered together in one
+  digest wake when the window closes — no message text is lost.
 - `BADGE_DEBOUNCE_MS` (30s), `BADGE_DEDUPE_MS` (60s): badge-hub behavior.
 - Edit them in `notifyd.mjs`; restart via killing the node process (the
   supervisor respawns it).
