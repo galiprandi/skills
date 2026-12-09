@@ -180,7 +180,7 @@ notifyd the single decision point for all wake sources:
 - **Global window (30s):** every event — native notifications AND badge
   counts — accumulates per host, and 30s after the first pending event
   ONE grouped wake is sent:
-  `N mensajes nuevos:\n• <host>: remitente: texto\n• <host>: N sin leer`.
+  `Hay N notificaciones nuevas:\n• <host>: remitente: texto\n• <host>: N sin leer`.
 - **Dedupe at flush:** a host's badge line is dropped when the same
   window already holds natives for it (better info), or when a native
   for that host went out within the last `BADGE_DEDUPE_MS` (cross-window

@@ -99,7 +99,7 @@ console.log(`escenario enviado (${MARKER}); esperando flush ~${WAIT_MS / 1000}sâ
 await sleep(WAIT_MS);
 
 const log = freshLog();
-const posts = (log.match(/POST 200: \d+ mensajes? nuevos:/g) || []).length;
+const posts = (log.match(/POST 200: Hay \d+ notificaciones? nuevas?:/g) || []).length;
 const postIdx = log.indexOf('POST 200:');
 const postTxt = postIdx >= 0 ? log.slice(postIdx) : '';
 const hasNativeLine = postTxt.includes(`${HOST_DEDUPE}: ${MARKER}: mensaje nativo`);

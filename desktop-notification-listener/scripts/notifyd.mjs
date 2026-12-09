@@ -18,7 +18,7 @@ const MIN_REPEAT_MS = 15000;
 // Hub + ventana global (Germán 2026-12-09): la extensión de badges manda
 // contadores acá, las nativas entran por dbus, y TODO se acumula en un
 // solo wake agrupado que sale GLOBAL_FLUSH_MS después del primer evento:
-//   "N mensajes nuevos:\n• [host] remitente: texto\n• [host] N sin leer"
+//   "Hay N notificaciones nuevas:\n• <host>: remitente: texto\n• <host>: N sin leer"
 // Dedupe: en el flush, un badge se descarta si el host ya tiene nativas
 // (mejor info) o si una nativa de ese host salió en los últimos
 // BADGE_DEDUPE_MS (ventana anterior).
@@ -194,7 +194,7 @@ async function flushAll() {
     }
   }
   if (!lines.length) return;
-  const text = `${lines.length} mensaje${lines.length > 1 ? 's' : ''} nuevos:\n${lines.join('\n')}`;
+  const text = `Hay ${lines.length} notificacione${lines.length > 1 ? 's' : ''} nueva${lines.length > 1 ? 's' : ''}:\n${lines.join('\n')}`;
   await postToConnector(text);
 }
 
