@@ -11,6 +11,14 @@ via CLI. The goal is to keep them few, guided and verifiable.
 
 ## 0. Interactive auth commands: read BEFORE running any of them
 
+**Golden rule (Germán 2026-12-10):** if the agent can drive the automated
+browser and the user's account is already logged in there (e.g. the Google
+session lives in the browser profile), the WHOLE flow is done autonomously —
+account chooser, consent screens, client creation, JSON download, login.
+Never ask the user to intervene in a step the agent can click through itself;
+human help is reserved strictly for steps the agent cannot perform (typing a
+password that exists nowhere in the profile, captchas, 2FA).
+
 `gcloud auth login` and `gwscli auth login` are interactive and long-lived.
 Agents repeatedly fail them by treating them as normal commands. Rules learned
 the hard way:
