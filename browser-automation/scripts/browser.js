@@ -173,6 +173,39 @@ function ensureConfig() {
   }
 }
 
+/**
+ * Seed Chrome's Memory Saver (high efficiency mode) into the profile's
+ * Local State so background tabs are discarded and memory is reclaimed
+ * during long sessions. Verified mechanism: the key survives full Chrome
+ * launch/close cycles once accepted; the deprecated `.enabled` boolean is
+ * cleaned up by Chrome and intentionally not used.
+ *
+ * Seeds unconditionally (headed and headless, no opt-out): in current
+ * headless builds discarding does not engage (verified empirically), but
+ * the key is inert there and seeding always keeps profiles future-proof
+ * if Chrome enables headless discarding later. Self-healing: runs on
+ * every invocation, so a relaunch always finds the key in place. Write
+ * is skipped when the key is already correct to avoid clobbering the
+ * file while Chrome is running.
+ */
+function seedMemorySaver() {
+  const lsPath = path.join(PROFILE_DIR, 'Local State');
+  let data = {};
+  try { data = JSON.parse(fs.readFileSync(lsPath, 'utf8')); } catch {}
+  if (!data.performance_tuning) data.performance_tuning = {};
+  if (!data.performance_tuning.high_efficiency_mode) data.performance_tuning.high_efficiency_mode = {};
+  const hem = data.performance_tuning.high_efficiency_mode;
+  if (hem.state === 2) return;
+  hem.state = 2;
+  try {
+    fs.mkdirSync(PROFILE_DIR, { recursive: true });
+    fs.writeFileSync(lsPath, JSON.stringify(data));
+    debug('seeded memory saver (high_efficiency_mode.state=2)');
+  } catch (e) {
+    debug(`seedMemorySaver failed: ${e.message}`);
+  }
+}
+
 // --- site guides ---
 
 // Site slugs (directory names under sites/) where the agent composes and
@@ -358,6 +391,7 @@ function checkForUpdate() {
 
 const [cmd, ...rest] = process.argv.slice(2);
 ensureConfig();
+seedMemorySaver();
 checkForUpdate();
 
 function optValue(flag) {
