@@ -1,16 +1,16 @@
 # AGENTS.md
 
-## Matriz de Consulta Documental
-- Para entender restricciones de arquitectura antes de codificar: Consultar obligatoriamente `ADR.md`
-- Para asegurar la consistencia estética y reusabilidad de componentes visuales: Consultar y actualizar `DESIGN.md`
-- Para validar el impacto en la lógica de negocio existente: Consultar y sincronizar `BEHAVIOR.md`
-- Para dudas de stack o bootstrap: Consultar `README.md`
+## Documentation Consultation Matrix
+- To understand architecture constraints before coding: always consult `ADR.md`
+- To ensure aesthetic consistency and reusability of visual components: consult and update `DESIGN.md`
+- To validate impact on existing business logic: consult and sync `BEHAVIOR.md`
+- For stack or bootstrap questions: consult `README.md`
 
-## Restricciones Operativas Locales
-- Prohibido el uso de librerías externas no listadas en package.json sin aprobación previa vía ADR.
-- Todo cambio de lógica debe incluir su respectivo test unitario que valide la regla de negocio.
-- `context-organizer` corre en pre-commit y mantiene `BEHAVIOR.md` automáticamente.
+## Local Operational Constraints
+- External libraries not listed in package.json are forbidden without prior approval via ADR.
+- Every logic change must include its unit test validating the business rule.
+- `context-organizer` runs on pre-commit and maintains `BEHAVIOR.md` automatically.
 
-## Skills/Tools Disponibles
-- `context-organizer`: Herramienta para mantener los documentos de contexto organizados y actualizados.
-- <listado de skills y herramientas disponibles en el repo>
+## Available Skills/Tools
+- `context-organizer`: Tool to keep context documents organized and up to date.
+- <list of skills and tools available in the repo>

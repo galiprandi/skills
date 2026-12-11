@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Inicializa un repo con los 4 .md de Capa 1 (excepto BEHAVIOR.md que se genera vía tests)
-# Uso: bash skills/context-organizer/scripts/init-repo.sh
+# Initializes a repo with the 4 Layer-1 .md files (except BEHAVIOR.md, which is generated via tests)
+# Usage: bash skills/context-organizer/scripts/init-repo.sh
 
 set -e
 
@@ -8,34 +8,34 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TEMPLATES_DIR="$SCRIPT_DIR/templates"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../../../.." && pwd)"
 
-echo "📁 Inicializando Capa 1 en: $REPO_ROOT"
+echo "📁 Initializing Layer 1 in: $REPO_ROOT"
 
-# Copiar plantillas si no existen
+# Copy templates if missing
 for file in README.md AGENTS.md DESIGN.md ADR.md; do
   if [ ! -f "$REPO_ROOT/$file" ]; then
-    echo "✨ Creando $file"
+    echo "✨ Creating $file"
     cp "$TEMPLATES_DIR/$file" "$REPO_ROOT/$file"
   else
-    echo "⏭️  $file ya existe, saltando"
+    echo "⏭️  $file already exists, skipping"
   fi
 done
 
-# Crear .context/ si no existe
+# Create .context/ if missing
 if [ ! -d "$REPO_ROOT/.context" ]; then
-  echo "📂 Creando .context/"
+  echo "📂 Creating .context/"
   mkdir -p "$REPO_ROOT/.context"
-  echo "# Directorio para artefactos de context-organizer" > "$REPO_ROOT/.context/.gitkeep"
+  echo "# Directory for context-organizer artifacts" > "$REPO_ROOT/.context/.gitkeep"
 else
-  echo "⏭️  .context/ ya existe, saltando"
+  echo "⏭️  .context/ already exists, skipping"
 fi
 
-# Instalar hook pre-commit si husky está instalado
+# Install pre-commit hook if husky is installed
 if [ -d "$REPO_ROOT/.husky" ]; then
-  echo "🪝 Instalando hook pre-commit"
+  echo "🪝 Installing pre-commit hook"
   cp "$SCRIPT_DIR/pre-commit.sh" "$REPO_ROOT/.husky/pre-commit"
   chmod +x "$REPO_ROOT/.husky/pre-commit"
 else
-  echo "⚠️  Husky no instalado, saltando hook pre-commit"
+  echo "⚠️  Husky not installed, skipping pre-commit hook"
 fi
 
-echo "✅ Capa 1 inicializada. Editá los .md según tu proyecto."
+echo "✅ Layer 1 initialized. Edit the .md files to fit your project."

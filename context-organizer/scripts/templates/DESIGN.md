@@ -1,14 +1,14 @@
 # DESIGN.md - UI/UX Specifications (Google Labs Std)
 
-## Tokens de Diseño Centralizados
-- Primary Brand Color: <ej. #0055FF> (usar variable CSS `--color-primary`)
-- Background Surface: <ej. #FFFFFF> / <ej. #121212> (soporte nativo para Dark Mode)
+## Centralized Design Tokens
+- Primary Brand Color: <e.g. #0055FF> (use CSS variable `--color-primary`)
+- Background Surface: <e.g. #FFFFFF> / <e.g. #121212> (native Dark Mode support)
 
-## Catálogo de Componentes Consolidados
-### [Nombre del Componente]
-- Ubicación: <ej. /src/components/ui/Button.tsx>
-- Variantes permitidas: <ej. primary, secondary, danger>
-- Restricciones: <ej. Debe incluir siempre la propiedad aria-label si el contenido es un icono>
+## Consolidated Component Catalog
+### [Component Name]
+- Location: <e.g. /src/components/ui/Button.tsx>
+- Allowed variants: <e.g. primary, secondary, danger>
+- Constraints: <e.g. Must always include the aria-label property if the content is an icon>
 
-## Gestión de Estados Globales
-Toda vista de datos asíncrona debe implementar el componente <SkeletonLoader /> durante la fase de fetching, mapeando los errores mediante el Error Boundary global <ej. /src/components/errors/GlobalBoundary.tsx>.
+## Global State Management
+Every async data view must implement the <SkeletonLoader /> component during the fetching phase, mapping errors through the global Error Boundary <e.g. /src/components/errors/GlobalBoundary.tsx>.

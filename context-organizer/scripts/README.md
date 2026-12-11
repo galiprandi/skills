@@ -1,73 +1,72 @@
-# Scripts de context-organizer
+# context-organizer scripts
 
-Herramientas auxiliares para mantener BEHAVIOR.md sincronizado con la suite de tests e inicializar la Capa 1 en repos nuevos.
+Auxiliary tools to keep BEHAVIOR.md in sync with the test suite and to initialize Layer 1 in new repos.
 
 ## `compile-behavior.mjs`
 
-Compila `BEHAVIOR.md` a partir de `test-results.json`.
+Compiles `BEHAVIOR.md` from `test-results.json`.
 
-### Uso
+### Usage
 
-1. Generar JSON de tests:
+1. Generate the test JSON:
    - **Jest:** `jest --json --outputFile=.context/test-results.json`
    - **Vitest:** `vitest run --reporter=json --outputFile=.context/test-results.json`
 
-2. Ejecutar script:
+2. Run the script:
    ```bash
    node skills/context-organizer/scripts/compile-behavior.mjs
    ```
 
-El script:
-- Lee `.context/test-results.json`
-- Agrupa tests por módulo (`describe`)
-- Normaliza "should" → "DEBE", "should not" → "NO DEBE"
-- Escribe `BEHAVIOR.md` en la raíz del repo
+The script:
+- Reads `.context/test-results.json`
+- Groups tests by module (`describe`)
+- Writes `BEHAVIOR.md` at the repo root
 
 ## `pre-commit.sh`
 
-Hook de Husky para regenerar BEHAVIOR.md automáticamente en cada commit.
+Husky hook to regenerate BEHAVIOR.md automatically on every commit.
 
-### Instalación
+### Installation
 
 ```bash
 cp skills/context-organizer/scripts/pre-commit.sh .husky/pre-commit
 chmod +x .husky/pre-commit
 ```
 
-### Qué hace
+### What it does
 
-1. Ejecuta tests con reporter JSON
-2. Si pasan, corre `compile-behavior.mjs`
-3. Stagea `BEHAVIOR.md` en el commit
+1. Runs tests with the JSON reporter
+2. If they pass, runs `compile-behavior.mjs`
+3. Stages `BEHAVIOR.md` in the commit
 
-### Requisitos
+### Requirements
 
-- Husky instalado en el repo
-- Script `compile-behavior.mjs` disponible
-- Tests configurados para salida JSON
+- Husky installed in the repo
+- `compile-behavior.mjs` script available
+- Tests configured for JSON output
 
 ## `init-repo.sh`
 
-Inicializa un repo nuevo con los 4 .md de Capa 1 (excepto BEHAVIOR.md que se genera vía tests).
+Initializes a new repo with the 4 Layer-1 .md files (except BEHAVIOR.md, which is generated via tests).
 
-### Uso
+### Usage
 
 ```bash
 bash skills/context-organizer/scripts/init-repo.sh
 ```
 
-### Qué hace
+### What it does
 
-1. Copia `README.md`, `AGENTS.md`, `DESIGN.md`, `ADR.md` desde `templates/` al root del repo si no existen
-2. Crea directorio `.context/` para `test-results.json`
-3. Instala hook `pre-commit` si Husky está disponible
+1. Copies `README.md`, `AGENTS.md`, `DESIGN.md`, `ADR.md` from `templates/` to the repo root if missing
+2. Creates the `.context/` directory for `test-results.json`
+3. Installs the `pre-commit` hook if Husky is available
 
-### Plantillas
+### Templates
 
-Las plantillas residen en `scripts/templates/`:
-- `README.md` — propósito, stack, env, bootstrap
-- `AGENTS.md` — matriz de consulta, restricciones operativas
-- `DESIGN.md` — tokens, componentes, estados
-- `ADR.md` — formato de decision records
+Templates live in `scripts/templates/`:
+- `README.md` — purpose, stack, env, bootstrap
+- `AGENTS.md` — consultation matrix, operational constraints
+- `DESIGN.md` — tokens, components, states
+- `ADR.md` — decision record format
 
-Editá estos archivos según tu proyecto después de inicializar.
+Edit these files to fit your project after initializing.

@@ -1,15 +1,15 @@
 # ADR.md
 
-## ADR-001: <Título de la decisión>
-- Fecha: YYYY-MM-DD
-- Estado: Accepted | Superseded by ADR-NNN
+## ADR-001: <Decision title>
+- Date: YYYY-MM-DD
+- Status: Accepted | Superseded by ADR-NNN
 
-### Contexto
-<Descripción del problema y las restricciones que motivaron esta decisión.>
+### Context
+<Description of the problem and the constraints that motivated this decision.>
 
-### Decisión
-<Descripción de la solución o enfoque seleccionado.>
+### Decision
+<Description of the chosen solution or approach.>
 
-### Consecuencias
-- (+) <Consecuencias positivas>
-- (−) <Consecuencias negativas>
+### Consequences
+- (+) <Positive consequences>
+- (−) <Negative consequences>

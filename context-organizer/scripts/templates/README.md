@@ -1,17 +1,17 @@
-# <Nombre>
+# <Name>
 
-## Propósito
-<1–2 líneas del dominio de negocio que resuelve este servicio.>
+## Purpose
+<1–2 lines on the business domain this service solves.>
 
-## Stack Tecnológico
-- Runtime / Lenguaje: <ej. Node.js v20+, TypeScript v5>
-- Framework Principal: <ej. Fastify>
-- Persistencia: <ej. PostgreSQL via Prisma ORM>
+## Tech Stack
+- Runtime / Language: <e.g. Node.js v20+, TypeScript v5>
+- Main Framework: <e.g. Fastify>
+- Persistence: <e.g. PostgreSQL via Prisma ORM>
 
-## Configuración del Entorno
-Ver `.env.example` para las variables de entorno requeridas.
+## Environment Configuration
+See `.env.example` for the required environment variables.
 
-## Inicialización Local
+## Local Bootstrap
 1. `pnpm install`
 2. `pnpm db:migrate`
 3. `pnpm dev`
