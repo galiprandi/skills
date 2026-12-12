@@ -58,7 +58,7 @@ Avoid installing every skill blindly: some are environment-specific and require 
 - **Google suite shell access:** `google-workspace-cli` (prefer it over browser automation for Gmail, Calendar, contacts, tasks, and Drive when a shell is available)
 - **Personal-assistant data and memory:** `assistant`, `agent-desk`, `acp-connector`
 - **Media extraction and audio output:** `media-to-text`, `tts`
-- **Agent self-maintenance:** `self-reflex`, `self-reflection`, `context-organizer`
+- **Agent self-maintenance:** `self-reflex`, `self-reflection`, `context-organizer`, `skill-crafter`
 - **Writing and domain knowledge:** `like-me`, `litellm-sources`, `react-tools`
 - **Human-in-the-loop machine access:** `remote-desktop`
 - **Reactive wake on OS notifications (bot pods):** `desktop-notification-listener`
@@ -81,6 +81,7 @@ Avoid installing every skill blindly: some are environment-specific and require 
 | `media-to-text` | Converting images, audio, video, and PDFs into text | Groq/Gemini API access; local PDF tools when available | General, key-dependent |
 | `react-tools` | Using `@galiprandi/react-tools` components and hooks correctly | React project using that library | General |
 | `remote-desktop` | Letting a human temporarily control the machine for login, captcha, or visual inspection | Remote desktop/tunnel setup | Environment-specific |
+| `skill-crafter` | Creating, modifying, splitting or auditing skills: description as routing signal, bootloader pattern, rigor proportional to criticality | None beyond the target repo | Meta/agent maintenance |
 | `self-reflection` | Detecting drift in the agent's own memory: contradictions, stale assumptions, unpersisted rejections, duplicate or broken skills | Agent home repo with memory layers | Meta/agent maintenance |
 | `tts` | Converting text or digests into speech audio | `edge-tts` | General |
 
