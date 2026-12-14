@@ -193,6 +193,19 @@ notifyd the single decision point for all wake sources:
 
 Tune via env: `HUB_PORT`, `GLOBAL_FLUSH_MS`, `BADGE_DEDUPE_MS`.
 
+## Wakes arriving mid-task
+
+A wake prompt can land while you are working on something else. Policy:
+
+- **Cheap triage first**: if the wake unblocks or answers the in-flight
+  task (the reply you were waiting on, an approval, a login), consume it
+  immediately — deferring it deadlocks the task on the input it needs.
+- **Otherwise queue it**: finish the current work unit to a safe state
+  (no half-sent messages, no half-edited forms), then attend the wake —
+  fold it into the same reply that closes the task when possible.
+- **Never drop silently**: if you can't attend soon, say so in one line;
+  a wake ignored without a trace looks like a lost message to the user.
+
 ## Tuning
 
 - `MIN_REPEAT_MS` (15s): dedupe identical content.
