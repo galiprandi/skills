@@ -1,0 +1,13 @@
+{
+  "name": "galiprandi-skills",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Distribution repo for reusable agent skills",
+  "scripts": {
+    "prepare": "husky",
+    "validate": "python3 scripts/validate-skills.py"
+  },
+  "devDependencies": {
+    "husky": "^9.1.7"
+  }
+}

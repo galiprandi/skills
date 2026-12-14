@@ -1,0 +1,1 @@
+python3 "$(git rev-parse --show-toplevel)/scripts/validate-skills.py"

@@ -101,13 +101,13 @@ The README is only the discovery and installation index. Operational behavior be
 
 ## Contributing: pre-commit validation
 
-Run once per clone:
+Hooks are managed with husky. Run once per clone:
 
 ```bash
-bash scripts/install-hooks.sh
+npm install
 ```
 
-The hook blocks commits with invalid SKILL.md YAML frontmatter, staged secrets, or a skill add/rename/remove without the README inventory update, and warns on missing untrusted-input handling or personal data patterns. Requires python3 + PyYAML.
+The pre-commit hook (`.husky/pre-commit`) blocks commits with invalid SKILL.md YAML frontmatter, staged secrets, or a skill add/rename/remove without the README inventory update, and warns on missing untrusted-input handling or personal data patterns. Requires node, python3 + PyYAML.
 
 ## Security and privacy
 
