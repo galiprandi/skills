@@ -62,6 +62,7 @@ Avoid installing every skill blindly: some are environment-specific and require 
 - **Writing and domain knowledge:** `like-me`, `litellm-sources`, `react-tools`
 - **Human-in-the-loop machine access:** `remote-desktop`
 - **Reactive wake on OS notifications (bot pods):** `desktop-notification-listener`
+- **Job search:** `job-matching` (fit scoring + dedupe), `interview-coach` (interview prep)
 
 ## Skills inventory
 
@@ -76,6 +77,8 @@ Avoid installing every skill blindly: some are environment-specific and require 
 | `context-organizer` | Maintaining repository context files and behavior documentation | Repository with docs/tests | Opinionated/general |
 | `desktop-notification-listener` | Waking the agent on OS notifications with sender + text (Chrome, libnotify, any D-Bus notifier) — works even with site tabs closed via service workers | Session D-Bus, Node.js, a Chrome launcher you control, acp-connector | Environment-specific |
 | `google-workspace-cli` | Reading and writing Gmail, Calendar, People, Tasks, Drive, Docs, Sheets and Slides from the shell with the official Google Workspace CLI; includes project, API, OAuth client, and login setup | `gwscli`, `gcloud`, a browser for the required Google web consent steps | General, Google suite users |
+| `interview-coach` | Preparing for a specific interview: cited company/role briefing, question pack mapped to JD requirements, STAR story bank from real CV evidence, logistics checklist | Web access for research; candidate profile/CV data | Job seekers, recruiters |
+| `job-matching` | Scoring JDs against a profile with per-requirement met/partial/gap evidence, and deduplicating application pipelines by company+role | Node.js for the helper scripts | Job seekers, recruiters |
 | `like-me` | Writing in Germán's public voice across professional messages, LinkedIn posts, long-form content, casual chats, PR comments, and concise agent replies | No external service | Personal voice/public-safe |
 | `litellm-sources` | Answering LiteLLM questions only from current official sources | Network access to LiteLLM sources | Specialized |
 | `media-to-text` | Converting images, audio, video, and PDFs into text | Groq/Gemini API access; local PDF tools when available | General, key-dependent |
