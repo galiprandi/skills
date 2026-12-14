@@ -78,14 +78,25 @@ for pat, label in SECRET_PATTERNS:
 
 # --- 3. README inventory sync ---
 files = staged_files()
-skill_dirs_touched = {f.split('/')[0] for f in files
-                      if '/' in f and os.path.isdir(os.path.join(REPO, f.split('/')[0]))
-                      and os.path.exists(os.path.join(REPO, f.split('/')[0], 'SKILL.md'))}
 renamed_or_new = subprocess.run(['git', 'diff', '--cached', '--name-status', '--diff-filter=ADR'],
                                 capture_output=True, text=True).stdout
-structural = [l for l in renamed_or_new.splitlines() if '/SKILL.md' in l or l.split('\t')[-1].count('/') == 1]
+# Structural = a SKILL.md itself added/renamed/deleted. Every skill has one,
+# so this covers the whole lifecycle without false positives on files added
+# inside existing skills.
+structural = [l for l in renamed_or_new.splitlines() if '/SKILL.md' in l]
 if structural and 'README.md' not in files:
     errors.append('README.md inventory must be updated in the same commit as skill add/rename/remove')
+
+# Drift check, every commit: every skill dir must appear in the README
+# inventory, regardless of what this commit touches. Entries are
+# backtick-quoted in the README, so the check is exact. The reverse
+# direction (stale entries for deleted skills) is intentionally not
+# parsed: too format-dependent for the value.
+readme = open('README.md', encoding='utf8').read()
+for f in sorted(glob.glob('*/SKILL.md')):
+    d = os.path.dirname(f)
+    if f'`{d}`' not in readme:
+        errors.append(f'skill "{d}" is missing from the README inventory')
 
 # --- 4. untrusted-input heuristic (warning only) ---
 # Narrow by design: only fires when the skill's declared PURPOSE (frontmatter
@@ -107,8 +118,8 @@ for f in sorted(glob.glob('*/SKILL.md')):
 
 # --- 5. personal data heuristic (warning only) ---
 PII_PATTERNS = [
-    (r'\b\d{8,9}[- ]?\d?[a-zA-Z]?\b(?![.\d])', 'possible id number'),
-    (r'\+?\d[\d ()\-]{8,}\d', 'possible phone number'),
+    (r'(?i)(phone|tel|mobile|whatsapp)\s*[:=]?\s*\+?\d[\d ()\-]{7,}\d', 'possible phone number'),
+    (r'(?i)(dni|document|id number|passport)\s*[:=]?\s*[#A-Z0-9][\d.]{6,}', 'possible id number'),
 ]
 for pat, label in PII_PATTERNS:
     if re.search(pat, new_content):
