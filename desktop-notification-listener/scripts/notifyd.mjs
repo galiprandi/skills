@@ -24,7 +24,7 @@ const MIN_REPEAT_MS = 15000;
 // BADGE_DEDUPE_MS (ventana anterior).
 const HUB_PORT = Number(process.env.HUB_PORT || 7790);
 const BADGE_DEDUPE_MS = Number(process.env.BADGE_DEDUPE_MS || 60000);
-const GLOBAL_FLUSH_MS = Number(process.env.GLOBAL_FLUSH_MS || 30000);
+const GLOBAL_FLUSH_MS = Number(process.env.GLOBAL_FLUSH_MS || 60000);
 
 function log(line) {
   try { appendFileSync(LOG, `[${new Date().toISOString()}] ${line}\n`); } catch {}
