@@ -193,6 +193,25 @@ notifyd the single decision point for all wake sources:
 
 Tune via env: `HUB_PORT`, `GLOBAL_FLUSH_MS`, `BADGE_DEDUPE_MS`.
 
+**Badge watcher: avoid phantom wakes (verified 2026-12-22).** A site's
+title can flap back to `(1)` without a real message (e.g. Facebook
+re-paints the tab title for saved-search alerts). A watcher that alerts
+on *any* positive count, with a cooldown-based re-alert, will fire again
+and again. Rules for the watcher:
+
+- Alert only when the count genuinely **increases** (`count > last`),
+  never on a cooldown "still unread" re-alert.
+- After the count drops to 0 (read), ignore the same count coming back
+  within a short grace window (e.g. 10 min): it is the same phantom
+  re-painted by the site.
+- Persist the per-host state in `chrome.storage.local` (not only in
+  memory): the extension service worker restarts on reload/idle and an
+  in-memory state resets to 0, making the phantom look like an increase.
+- Never POST test payloads to the hub (`test.invalid`, `probe.invalid`):
+  the connector queue delivers them later as real wakes. Check the hub
+  with GET or `test-e2e.mjs` instead; probe with a real host and clear
+  the queue (`/queue clear`) if needed.
+
 ## Wakes arriving mid-task
 
 A wake prompt can land while you are working on something else. Policy:
