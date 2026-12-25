@@ -131,12 +131,6 @@ function env() {
   // ~/.agent-browser/default.sock — the same collision class as the old
   // playwright-cli "default" daemon.
   e.AGENT_BROWSER_NAMESPACE = e.AGENT_BROWSER_NAMESPACE || path.basename(REPO_ROOT);
-  // Post-action deltas on by default: every page-changing command replies with
-  // a bounded snapshot diff (fresh refs inline), surface failed requests and
-  // uncaught page errors. Read-only commands are unaffected. Cost when nothing
-  // changed is one line ("observation rN unchanged"); benefit is skipping the
-  // follow-up snapshot after most actions. Requires agent-browser >= 0.45.1.
-  e.AGENT_BROWSER_OBSERVE = e.AGENT_BROWSER_OBSERVE || '1';
   if (!e.AGENT_BROWSER_EXECUTABLE_PATH) {
     for (const p of ['/usr/bin/google-chrome', '/usr/bin/chromium-browser', '/usr/bin/chromium',
                      'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
@@ -147,18 +141,41 @@ function env() {
   return e;
 }
 
-function ab(args, { input } = {}) {
+// Post-action deltas (agent-browser >= 0.45.1): page-changing commands reply
+// with a bounded snapshot diff, fresh refs inline, network settling, plus
+// failed requests and uncaught page errors. Selective by design, verified
+// empirically: clicks cost one line when nothing changes, but typing with
+// observe costs ~2x latency and ~1.6KB of autocomplete delta per line typed
+// (context pollution), so keyboard/press/eval/batch stay clean.
+const OBSERVE_CMDS = new Set(['click', 'dblclick', 'fill', 'select', 'check', 'uncheck', 'open', 'navigate']);
+
+function ab(args, { input, quiet } = {}) {
   debug(`ab ${args.join(' ')}`);
   const [bin, ...binArgs] = abBin();
+  const e = env();
+  if (!process.env.AGENT_BROWSER_OBSERVE) {
+    e.AGENT_BROWSER_OBSERVE = OBSERVE_CMDS.has(args[0]) ? '1' : '0';
+  }
   const r = spawnSync(bin, [...binArgs, ...args], {
-    env: env(), encoding: 'utf8',
+    env: e, encoding: 'utf8',
     stdio: ['pipe', 'pipe', 'pipe'],
     input,
   });
   if (r.error) fail(`agent-browser spawn failed: ${r.error.message}\nInstall: npm install -g agent-browser`);
-  if (r.stderr) process.stderr.write(r.stderr);
-  if (r.stdout) process.stdout.write(r.stdout);
+  if (!quiet) {
+    if (r.stderr) process.stderr.write(r.stderr);
+    if (r.stdout) process.stdout.write(r.stdout);
+  }
   return r.status === 0;
+}
+
+// Insurance against the forgetful-close pattern: closing the browser mid
+// recording leaves a corrupt, unplayable file regardless of format (verified
+// empirically: mp4 loses the moov atom, webm never even writes the EBML
+// header). `record stop` with no active recording is a harmless error, so
+// close always finalizes first.
+function stopRecordingQuietly() {
+  ab(['record', 'stop'], { quiet: true });
 }
 
 /**
@@ -513,10 +530,12 @@ switch (cmd) {
   }
 
   case 'close':
+    stopRecordingQuietly();
     ab(['close']);
     break;
 
   case 'close-all':
+    stopRecordingQuietly();
     ab(['close', '--all']);
     break;
 
