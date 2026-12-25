@@ -131,6 +131,12 @@ function env() {
   // ~/.agent-browser/default.sock — the same collision class as the old
   // playwright-cli "default" daemon.
   e.AGENT_BROWSER_NAMESPACE = e.AGENT_BROWSER_NAMESPACE || path.basename(REPO_ROOT);
+  // Post-action deltas on by default: every page-changing command replies with
+  // a bounded snapshot diff (fresh refs inline), surface failed requests and
+  // uncaught page errors. Read-only commands are unaffected. Cost when nothing
+  // changed is one line ("observation rN unchanged"); benefit is skipping the
+  // follow-up snapshot after most actions. Requires agent-browser >= 0.45.1.
+  e.AGENT_BROWSER_OBSERVE = e.AGENT_BROWSER_OBSERVE || '1';
   if (!e.AGENT_BROWSER_EXECUTABLE_PATH) {
     for (const p of ['/usr/bin/google-chrome', '/usr/bin/chromium-browser', '/usr/bin/chromium',
                      'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
