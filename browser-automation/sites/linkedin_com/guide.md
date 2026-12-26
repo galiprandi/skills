@@ -365,7 +365,8 @@ URL parameters:
 **New jobs UI (validated 2026-12-08):**
 
 - `/jobs/search/` now **redirects to `/jobs/search-results/` and drops filter params**. Build the `search-results` URL directly.
-- `location=`, `geoId=`, `f_WT=2` (remote) are **ignored** in the new UI — results stay scoped to the profile's location market. Filter location client-side per card instead.
+- `location=`, `geoId=`, `f_WT=2` (remote) are **ignored** in the new UI — results stay scoped to the persisted location filter. Filter location client-side per card instead.
+- **Location filter is a persisted UI chip, not the profile location** (validated 2026-12-26): the jobs page keeps a "Location <X>" filter button (e.g. it was stuck on "Sweden" and every search returned Sweden-only results regardless of URL params or profile location). To fix: click the chip → the panel shows a "Location" textbox + suggestion links (country, city) → click the desired one. It persists across searches. Check `button[aria-label^="Location"]` text before trusting results; wrong market = empty relevant pool even though the script's client-side filter looks healthy.
 - `f_AL=true` and `sortBy=DD` still work.
 - **No stable selectors:** cards have no `.job-card-container`, `data-job-id`, or `/jobs/view/` anchors — classes are obfuscated and rotate. Do not rely on class names.
 - **Card structure:** the results list is a container whose children alternate card `DIV`s and `HR` separators. Find it as the `div` with the most card-like `DIV` children (innerText 40-1200 chars) among elements containing ≥4 badge texts (`Posted`, `early applicant`, `Easy Apply`, `Actively reviewing`, `Viewed`). Tag cards with a `data-*` attribute for later clicking.
